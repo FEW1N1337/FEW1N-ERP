@@ -506,7 +506,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                         display: 'flex',
                         justifyContent: 'space-between',
                         padding: '7px 0',
-                        borderTop: '2px solid var(--navy-900)',
+                        borderTop: '2px solid var(--border-strong)',
                         fontWeight: 700,
                         fontSize: 15,
                       }}
@@ -1080,7 +1080,7 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               paddingTop: 10,
-              borderTop: '2px solid var(--navy-900)',
+              borderTop: '2px solid var(--border-strong)',
               fontSize: 17,
               fontWeight: 700,
             }}

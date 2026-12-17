@@ -754,7 +754,7 @@ export const HrBranchesModule: React.FC<HrBranchesProps> = ({
 
       <div className="split-2">
         <div className="grid-card">
-          <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-light)' }}>
+          <div className="card-section-header">
             <strong>Personel &amp; İK Listesi ({employees.length})</strong>
           </div>
           <div className="table-scroll">
@@ -816,7 +816,7 @@ export const HrBranchesModule: React.FC<HrBranchesProps> = ({
         </div>
 
         <div className="grid-card">
-          <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-light)' }}>
+          <div className="card-section-header">
             <strong>Şube, Mağaza &amp; Depo Birimleri ({branches.length})</strong>
           </div>
           <div className="table-scroll">

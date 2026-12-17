@@ -1,42 +1,96 @@
-:root {
-  --navy-950: hsl(214, 58%, 11%);
-  --navy-900: hsl(214, 52%, 15%);
-  --navy-800: hsl(214, 45%, 21%);
-  --navy-700: hsl(214, 38%, 28%);
-  --brand-amber: hsl(27, 92%, 49%);
-  --brand-amber-hover: hsl(27, 94%, 43%);
-  --brand-amber-soft: hsl(30, 100%, 95%);
-  --brand-blue: hsl(212, 82%, 44%);
-  --brand-blue-hover: hsl(212, 85%, 37%);
-  --brand-blue-soft: hsl(212, 88%, 95%);
-
-  --bg-app: hsl(212, 28%, 96%);
+:root,
+[data-theme="light"] {
+  --bg-canvas: hsl(214, 32%, 97%);
   --bg-surface: #ffffff;
-  --bg-subtle: hsl(212, 25%, 98%);
-  --bg-muted: hsl(213, 22%, 93%);
+  --bg-elevated: #ffffff;
+  --bg-subtle: hsl(214, 32%, 98.4%);
+  --bg-muted: hsl(214, 25%, 94%);
+  --bg-hover: hsl(214, 35%, 96%);
+  --bg-glass: rgba(255, 255, 255, 0.86);
 
-  --border-light: hsl(214, 24%, 89%);
-  --border-strong: hsl(214, 22%, 78%);
+  --border-subtle: hsl(214, 26%, 91%);
+  --border-light: hsl(214, 24%, 88%);
+  --border-strong: hsl(214, 20%, 80%);
 
-  --text-primary: hsl(215, 38%, 14%);
-  --text-secondary: hsl(215, 20%, 36%);
-  --text-muted: hsl(215, 15%, 52%);
+  --text-primary: hsl(220, 38%, 12%);
+  --text-secondary: hsl(218, 19%, 35%);
+  --text-muted: hsl(216, 15%, 52%);
 
-  --emerald-600: hsl(152, 69%, 31%);
-  --emerald-bg: hsl(150, 58%, 94%);
-  --crimson-600: hsl(354, 72%, 46%);
-  --crimson-bg: hsl(354, 80%, 95%);
-  --amber-700: hsl(35, 90%, 36%);
-  --amber-bg: hsl(39, 95%, 93%);
+  --brand-blue: hsl(217, 89%, 51%);
+  --brand-blue-hover: hsl(217, 91%, 44%);
+  --brand-blue-soft: hsl(216, 100%, 96%);
+  --brand-blue-ring: rgba(21, 101, 239, 0.16);
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --brand-amber: hsl(28, 92%, 50%);
+  --brand-amber-hover: hsl(28, 94%, 44%);
+  --brand-amber-soft: hsl(34, 100%, 95%);
 
-  --shadow-sm: 0 1px 2px rgba(14, 30, 52, 0.06);
-  --shadow-md: 0 4px 12px rgba(14, 30, 52, 0.09);
-  --shadow-modal: 0 18px 44px rgba(10, 22, 40, 0.24);
+  --emerald-600: hsl(156, 72%, 31%);
+  --emerald-bg: hsl(152, 68%, 94%);
+  --crimson-600: hsl(352, 76%, 48%);
+  --crimson-bg: hsl(352, 88%, 95%);
+  --amber-700: hsl(32, 92%, 37%);
+  --amber-bg: hsl(38, 96%, 93%);
 
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
+
+  --pos-summary-bg: hsl(220, 39%, 13%);
+  --pos-summary-text: #f8fafc;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: hsl(220, 26%, 9%);
+  --bg-surface: hsl(220, 24%, 12.5%);
+  --bg-elevated: hsl(220, 23%, 15%);
+  --bg-subtle: hsl(220, 24%, 14%);
+  --bg-muted: hsl(220, 20%, 18%);
+  --bg-hover: hsl(220, 22%, 17%);
+  --bg-glass: rgba(20, 25, 35, 0.86);
+
+  --border-subtle: hsl(220, 18%, 19%);
+  --border-light: hsl(220, 18%, 21%);
+  --border-strong: hsl(220, 16%, 28%);
+
+  --text-primary: hsl(214, 32%, 95%);
+  --text-secondary: hsl(215, 18%, 72%);
+  --text-muted: hsl(215, 14%, 54%);
+
+  --brand-blue: hsl(213, 92%, 58%);
+  --brand-blue-hover: hsl(213, 92%, 64%);
+  --brand-blue-soft: rgba(56, 139, 253, 0.15);
+  --brand-blue-ring: rgba(56, 139, 253, 0.26);
+
+  --brand-amber: hsl(30, 94%, 54%);
+  --brand-amber-hover: hsl(30, 94%, 60%);
+  --brand-amber-soft: rgba(245, 138, 31, 0.16);
+
+  --emerald-600: hsl(154, 68%, 54%);
+  --emerald-bg: rgba(34, 197, 118, 0.15);
+  --crimson-600: hsl(352, 86%, 64%);
+  --crimson-bg: rgba(244, 63, 94, 0.16);
+  --amber-700: hsl(38, 94%, 62%);
+  --amber-bg: rgba(245, 158, 11, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 28px 68px rgba(0, 0, 0, 0.62);
+
+  --pos-summary-bg: hsl(220, 28%, 16%);
+  --pos-summary-text: #f8fafc;
+}
+
+:root {
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -50,11 +104,12 @@ html, body {
   padding: 0;
   height: 100%;
   font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 13.75px;
+  line-height: 1.5;
   color: var(--text-primary);
-  background: var(--bg-app);
+  background: var(--bg-canvas);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 #root {
@@ -63,103 +118,139 @@ html, body {
   flex-direction: column;
 }
 
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 /* App Shell */
 .erp-shell {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  background: var(--bg-canvas);
 }
 
-/* Top Corporate Command Bar */
+/* Modern Frosted Header */
 .erp-topbar {
-  height: 48px;
-  background: var(--navy-950);
-  color: #f8fafc;
+  height: 58px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
-  gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 18px;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
+  z-index: 40;
 }
 
 .erp-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 210px;
+  gap: 11px;
+  min-width: 228px;
 }
 
 .erp-menu-toggle {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e2e8f0;
-  width: 30px;
-  height: 30px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-xs);
 }
 
 .erp-menu-toggle:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
 .erp-logo-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--brand-amber);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--brand-blue), hsl(221, 84%, 42%));
   color: #fff;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 800;
   font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  box-shadow: 0 3px 10px rgba(21, 101, 239, 0.25);
 }
 
 .erp-brand-text h1 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
   line-height: 1.15;
 }
 
 .erp-brand-sub {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
   display: block;
 }
 
-/* DİA Quick Screen Code Launcher */
+/* Modern Spotlight Quick Screen Launcher */
 .erp-command-box {
   position: relative;
   flex: 1;
-  max-width: 460px;
+  max-width: 490px;
 }
 
 .erp-command-input-wrap {
   display: flex;
   align-items: center;
-  background: var(--navy-900);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: var(--radius-sm);
-  padding: 0 10px;
-  height: 32px;
-  gap: 8px;
-  transition: border-color 0.15s, background 0.15s;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  height: 38px;
+  gap: 9px;
+  transition: all 0.16s ease;
+  box-shadow: var(--shadow-xs);
 }
 
 .erp-command-input-wrap:focus-within {
-  border-color: var(--brand-amber);
-  background: var(--navy-800);
+  background: var(--bg-surface);
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3.5px var(--brand-blue-ring);
 }
 
 .erp-command-input {
@@ -167,47 +258,50 @@ html, body {
   background: transparent;
   border: none;
   outline: none;
-  color: #f8fafc;
-  font-size: 12.5px;
+  color: var(--text-primary);
+  font-size: 13px;
   font-family: var(--font-sans);
 }
 
 .erp-command-input::placeholder {
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
-.kbd-hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  padding: 2px 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
-  white-space: nowrap;
-}
-
+.kbd-hint,
 .kbd-hint-light {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  padding: 1px 5px;
-  border-radius: 3px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: var(--bg-muted);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-light);
   color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.btn-primary .kbd-hint,
+.btn-amber .kbd-hint,
+.btn-emerald .kbd-hint {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
 
 .erp-command-dropdown {
   position: absolute;
-  top: 36px;
+  top: 44px;
   left: 0;
   right: 0;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-modal);
-  z-index: 90;
-  max-height: 310px;
+  z-index: 95;
+  max-height: 340px;
   overflow-y: auto;
+  padding: 6px;
+  animation: fadeSlideUp 0.14s ease;
 }
 
 .erp-command-item {
@@ -215,14 +309,15 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 9px 11px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
   text-align: left;
   cursor: pointer;
   color: var(--text-primary);
-  font-size: 12.5px;
+  font-size: 13px;
+  transition: background 0.12s ease;
 }
 
 .erp-command-item:hover {
@@ -232,12 +327,13 @@ html, body {
 .erp-screen-code {
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--brand-blue);
   background: var(--brand-blue-soft);
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 3px 8px;
+  border-radius: 6px;
   margin-right: 8px;
+  letter-spacing: 0.01em;
 }
 
 /* Topbar Right Controls */
@@ -248,25 +344,32 @@ html, body {
 }
 
 .erp-branch-select {
-  height: 30px;
-  background: var(--navy-900);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  height: 35px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
-  padding: 0 8px;
-  font-size: 12px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
   font-family: var(--font-sans);
   cursor: pointer;
+  box-shadow: var(--shadow-xs);
+}
+
+.erp-branch-select:focus {
+  outline: none;
+  border-color: var(--brand-blue);
 }
 
 .erp-period-badge {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: #fde68a;
-  background: rgba(245, 124, 10, 0.18);
-  border: 1px solid rgba(245, 124, 10, 0.36);
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--amber-700);
+  background: var(--amber-bg);
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
@@ -274,11 +377,26 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--navy-900);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 3px 8px 3px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  padding: 4px 6px 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.erp-avatar-circle {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Body Layout */
@@ -288,36 +406,39 @@ html, body {
   overflow: hidden;
 }
 
-/* Left Module Tree Sidebar */
+/* Modern Clean Elevated Sidebar */
 .erp-sidebar {
-  width: 238px;
-  background: var(--navy-900);
-  color: #cbd5e1;
+  width: 252px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(0, 0, 0, 0.25);
+  border-right: 1px solid var(--border-subtle);
   overflow-y: auto;
   flex-shrink: 0;
-  transition: width 0.18s ease;
+  padding: 8px 10px 14px;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), padding 0.2s ease;
 }
 
 .erp-sidebar.collapsed {
   width: 0;
+  padding-left: 0;
+  padding-right: 0;
   overflow: hidden;
   border-right: none;
 }
 
 .erp-nav-group {
-  padding: 10px 8px 4px;
+  padding: 10px 2px 4px;
 }
 
 .erp-nav-group-title {
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #7c93b0;
-  padding: 0 8px 6px;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  padding: 0 10px 6px;
 }
 
 .erp-nav-btn {
@@ -326,44 +447,54 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 8px 11px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #dbe4ef;
-  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
   font-family: var(--font-sans);
   cursor: pointer;
   text-align: left;
-  transition: background 0.12s, color 0.12s;
+  transition: all 0.14s ease;
   margin-bottom: 2px;
 }
 
 .erp-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .erp-nav-btn.active {
-  background: var(--brand-blue);
-  color: #ffffff;
-  font-weight: 600;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+  font-weight: 650;
 }
 
 .erp-nav-btn-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
 .erp-nav-code {
   font-family: var(--font-mono);
   font-size: 10px;
-  opacity: 0.72;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 2px 6px;
+  border-radius: 5px;
 }
 
-/* Main Workspace & Multi-Tab Strip */
+.erp-nav-btn.active .erp-nav-code {
+  background: rgba(21, 101, 239, 0.12);
+  color: var(--brand-blue);
+}
+
+/* Main Workspace & Modern Pill Multi-Tab Strip */
 .erp-main {
   flex: 1;
   display: flex;
@@ -373,13 +504,13 @@ html, body {
 }
 
 .erp-tabbar {
-  height: 37px;
-  background: hsl(214, 24%, 90%);
-  border-bottom: 1px solid var(--border-strong);
+  height: 46px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
-  align-items: flex-end;
-  padding: 0 8px;
-  gap: 3px;
+  align-items: center;
+  padding: 0 16px;
+  gap: 6px;
   overflow-x: auto;
   flex-shrink: 0;
 }
@@ -387,35 +518,33 @@ html, body {
 .erp-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 11px;
-  background: hsl(214, 20%, 85%);
-  border: 1px solid var(--border-strong);
-  border-bottom: none;
-  border-radius: 5px 5px 0 0;
-  font-size: 12px;
+  gap: 8px;
+  height: 33px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
   position: relative;
   user-select: none;
-  transition: background 0.12s;
+  transition: all 0.15s ease;
 }
 
 .erp-tab:hover {
-  background: hsl(214, 22%, 93%);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .erp-tab.active {
   background: var(--bg-surface);
+  border-color: var(--border-light);
   color: var(--text-primary);
   font-weight: 600;
-  height: 34px;
-  border-top: 2px solid var(--brand-amber);
-  margin-bottom: -1px;
-  padding-bottom: 1px;
+  box-shadow: var(--shadow-xs);
 }
 
 .erp-tab-code {
@@ -429,14 +558,15 @@ html, body {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  width: 17px;
-  height: 17px;
-  border-radius: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
+  transition: all 0.12s ease;
 }
 
 .erp-tab-close:hover {
@@ -450,26 +580,33 @@ html, body {
 
 .erp-tabbar-clear {
   align-self: center;
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  font-size: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-secondary);
-  padding: 3px 8px;
+  padding: 4px 10px;
   cursor: pointer;
   white-space: nowrap;
+  transition: all 0.14s ease;
 }
 
 .erp-tabbar-clear:hover {
-  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 /* Active Screen Content Area */
 .erp-workspace {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 16px 20px;
-  background: var(--bg-app);
+  padding: 20px 24px 28px;
+  background: var(--bg-canvas);
+}
+
+.erp-tab-pane {
+  animation: fadeSlideUp 0.18s ease;
 }
 
 /* Alerts & Banners */
@@ -477,63 +614,68 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 14px;
+  padding: 13px 16px;
   border-radius: var(--radius-md);
-  margin-bottom: 12px;
-  font-size: 12.5px;
+  margin-bottom: 16px;
+  font-size: 13px;
   border: 1px solid;
+  box-shadow: var(--shadow-xs);
 }
 
 .erp-alert-info {
   background: var(--brand-blue-soft);
-  border-color: hsl(212, 65%, 80%);
-  color: hsl(212, 80%, 24%);
+  border-color: rgba(21, 101, 239, 0.22);
+  color: var(--text-primary);
 }
 
 .erp-alert-error {
   background: var(--crimson-bg);
-  border-color: hsl(354, 65%, 80%);
+  border-color: rgba(220, 38, 38, 0.24);
   color: var(--crimson-600);
 }
 
 .erp-alert-amber {
   background: var(--amber-bg);
-  border-color: hsl(38, 75%, 76%);
+  border-color: rgba(217, 119, 6, 0.26);
   color: var(--amber-700);
 }
 
-/* Module Toolbar (DİA Ribbon Style) */
+/* Modern Page Header / Action Toolbar */
 .erp-toolbar {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 10px 14px;
-  margin-bottom: 12px;
+  padding: 15px 18px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   box-shadow: var(--shadow-sm);
 }
 
 .erp-toolbar-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .erp-toolbar-title h2 {
   margin: 0;
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 .erp-toolbar-sub {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-muted);
+  display: block;
+  margin-top: 1px;
 }
 
 .erp-toolbar-actions {
@@ -543,182 +685,261 @@ html, body {
   gap: 8px;
 }
 
-/* Buttons */
+/* Modern Tactile Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background 0.14s, border-color 0.14s, transform 0.06s;
+  transition: all 0.15s ease;
   white-space: nowrap;
   text-decoration: none;
 }
 
-.btn:active {
-  transform: translateY(0.5px);
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.52;
   cursor: not-allowed;
 }
 
 .btn-primary {
   background: var(--brand-blue);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(21, 101, 239, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-blue-hover);
+  box-shadow: 0 4px 12px rgba(21, 101, 239, 0.26);
 }
 
 .btn-amber {
   background: var(--brand-amber);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(234, 118, 15, 0.22);
 }
 
 .btn-amber:hover:not(:disabled) {
   background: var(--brand-amber-hover);
+  box-shadow: 0 4px 12px rgba(234, 118, 15, 0.26);
 }
 
 .btn-emerald {
-  background: var(--emerald-600);
+  background: hsl(156, 72%, 34%);
   color: #ffffff;
 }
 
 .btn-emerald:hover:not(:disabled) {
-  filter: brightness(0.93);
+  filter: brightness(1.06);
 }
 
 .btn-secondary {
   background: var(--bg-surface);
-  border-color: var(--border-strong);
+  border-color: var(--border-light);
   color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-subtle);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
 .btn-danger {
   background: var(--crimson-bg);
-  border-color: hsl(354, 65%, 82%);
+  border-color: transparent;
   color: var(--crimson-600);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: hsl(354, 78%, 90%);
+  filter: brightness(0.95);
 }
 
 .btn-sm {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 11.5px;
+  height: 29px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 7px;
 }
 
-/* KPI Strip */
+/* Modern FinTech Metric Cards */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .kpi-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 16px 18px;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .kpi-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+.kpi-icon-well {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .kpi-value {
-  margin-top: 5px;
-  font-size: 20px;
-  font-weight: 700;
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
 }
 
 .kpi-foot {
-  margin-top: 4px;
-  font-size: 11.5px;
+  margin-top: 6px;
+  font-size: 12px;
   color: var(--text-secondary);
+}
+
+/* Quick Launch Action Strip & Analytics Row */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.quick-action-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+  transition: all 0.15s ease;
+}
+
+.quick-action-tile:hover {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+  transform: translateY(-1px);
+}
+
+.quick-action-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Filter Bar */
 .filter-bar {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
-  border-bottom: none;
+  border: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding: 9px 12px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .input, .select, .textarea {
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
-  transition: border-color 0.14s, box-shadow 0.14s;
+  font-size: 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .textarea {
   height: auto;
-  padding: 8px 10px;
+  padding: 10px 12px;
   resize: vertical;
 }
 
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: var(--brand-blue);
-  box-shadow: 0 0 0 2px rgba(20, 105, 204, 0.14);
+  box-shadow: 0 0 0 3px var(--brand-blue-ring);
 }
 
 .input-mono {
   font-family: var(--font-mono);
 }
 
-/* High-Density ERP Data Grid */
+/* Clean Modern SaaS Data Table */
 .grid-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
 .filter-bar + .grid-card {
+  border-top: none;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+
+.card-section-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-section-header strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .table-scroll {
@@ -728,41 +949,46 @@ html, body {
 .erp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .erp-table th {
-  background: hsl(213, 28%, 94%);
-  color: var(--text-secondary);
-  font-weight: 700;
-  font-size: 11px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-strong);
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
 .erp-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-light);
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+  color: var(--text-primary);
 }
 
-.erp-table tbody tr:nth-child(even) {
-  background: hsl(212, 30%, 98.7%);
+.erp-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.erp-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .erp-table tbody tr:hover {
-  background: var(--brand-blue-soft);
+  background: var(--bg-hover);
 }
 
 .num {
   text-align: right !important;
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .code-cell {
@@ -773,27 +999,30 @@ html, body {
 }
 
 .table-footer {
-  background: hsl(213, 28%, 95%);
-  padding: 8px 12px;
+  background: var(--bg-subtle);
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 12px;
+  gap: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  border-top: 1px solid var(--border-strong);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
-/* Status Badges */
+/* Soft Modern Pill Badges */
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
-  border-radius: 3px;
-  font-size: 11px;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
+  letter-spacing: 0.01em;
 }
 
 .badge-emerald {
@@ -821,30 +1050,45 @@ html, body {
   color: var(--text-secondary);
 }
 
+/* Progress / Health Bars */
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
 /* Forms & Document Editors */
 .form-panel {
   background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 18px 20px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 14px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .field label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -853,106 +1097,114 @@ html, body {
   width: 100%;
 }
 
-/* Two-Column Panels & POS Layout */
+/* Two-Column Panels & Modern POS Layout */
 .split-2 {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .pos-layout {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
-  gap: 14px;
+  gap: 16px;
   align-items: start;
 }
 
 .pos-product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .pos-tile {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 13px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition: all 0.15s ease;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
 }
 
 .pos-tile:hover {
   border-color: var(--brand-blue);
   background: var(--brand-blue-soft);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 .pos-tile-name {
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-primary);
+  line-height: 1.35;
 }
 
 .pos-tile-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .pos-total-box {
-  background: var(--navy-950);
-  color: #ffffff;
+  background: var(--pos-summary-bg);
+  color: var(--pos-summary-text);
   border-radius: var(--radius-md);
-  padding: 14px;
-  margin: 12px 0;
+  padding: 16px 18px;
+  margin: 14px 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  box-shadow: var(--shadow-md);
 }
 
 .pos-total-amount {
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 700;
   color: #fbbf24;
 }
 
-/* Modal */
+/* Modern Dialog Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 22, 40, 0.52);
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 18px;
   z-index: 120;
 }
 
 .modal-card {
-  background: var(--bg-surface);
+  background: var(--bg-elevated);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-light);
   width: 100%;
-  max-width: 720px;
+  max-width: 730px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: modalPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-header {
-  padding: 12px 16px;
-  background: var(--navy-900);
-  color: #ffffff;
+  padding: 16px 20px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -960,45 +1212,47 @@ html, body {
 
 .modal-header h3 {
   margin: 0;
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 15.5px;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .modal-body {
-  padding: 16px;
+  padding: 20px;
   overflow-y: auto;
 }
 
 .modal-footer {
-  padding: 10px 16px;
+  padding: 13px 20px;
   background: var(--bg-subtle);
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
 }
 
-/* Bottom Status Bar */
+/* Subtle Modern Footer Status Bar */
 .erp-statusbar {
-  height: 27px;
-  background: var(--navy-950);
-  color: #94a3b8;
-  font-size: 11px;
+  height: 30px;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 11.5px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 18px;
+  border-top: 1px solid var(--border-subtle);
   flex-shrink: 0;
-  gap: 12px;
+  gap: 14px;
   overflow-x: auto;
 }
 
 .erp-statusbar-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   white-space: nowrap;
 }
 
@@ -1007,11 +1261,12 @@ html, body {
   height: 7px;
   border-radius: 50%;
   display: inline-block;
-  margin-right: 5px;
+  margin-right: 6px;
 }
 
 .status-dot.online {
-  background: #22c55e;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 
 .status-dot.guest {
@@ -1020,41 +1275,43 @@ html, body {
 
 /* Empty State */
 .empty-state {
-  padding: 32px 20px;
+  padding: 40px 24px !important;
   text-align: center;
   color: var(--text-secondary);
 }
 
 .empty-state h3 {
-  margin: 6px 0 4px;
-  font-size: 14.5px;
+  margin: 6px 0 5px;
+  font-family: var(--font-display);
+  font-size: 15px;
   color: var(--text-primary);
 }
 
 .empty-state p {
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
   max-width: 440px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 /* Printable Invoice / Statement Sheet */
 .print-sheet {
-  border: 1px solid var(--border-strong);
-  padding: 22px;
+  border: 1px solid var(--border-light);
+  padding: 26px;
   background: #ffffff;
-  border-radius: var(--radius-sm);
+  color: #0f172a;
+  border-radius: var(--radius-md);
 }
 
 .print-head {
   display: flex;
   justify-content: space-between;
-  border-bottom: 2px solid var(--navy-900);
-  padding-bottom: 12px;
-  margin-bottom: 16px;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .split-2, .pos-layout {
     grid-template-columns: 1fr;
   }
@@ -1063,6 +1320,9 @@ html, body {
   }
   .erp-period-badge {
     display: none;
+  }
+  .erp-workspace {
+    padding: 14px;
   }
 }
 
@@ -1079,6 +1339,7 @@ html, body {
   .modal-backdrop {
     position: static !important;
     background: none !important;
+    backdrop-filter: none !important;
     padding: 0 !important;
   }
   .modal-card {

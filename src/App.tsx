@@ -18,9 +18,12 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
+  Plus,
   Receipt,
   Search,
   ShoppingCart,
+  Sun,
   Users,
   Wrench,
   X,
@@ -69,6 +72,7 @@ const INITIAL_TAB: WorkspaceTab = {
 };
 
 export const App: React.FC = () => {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authBanner, setAuthBanner] = useState<{
@@ -80,11 +84,11 @@ export const App: React.FC = () => {
   const [activeBranch, setActiveBranch] = useState('ALL');
   const [seeding, setSeeding] = useState(false);
 
-  // DİA Çoklu Sekme (Multi-Tab Workspace) durumu
+  // Çoklu Sekme (Modern Multi-Tab Workspace) durumu
   const [tabs, setTabs] = useState<WorkspaceTab[]>([INITIAL_TAB]);
   const [activeTabId, setActiveTabId] = useState<string>(INITIAL_TAB.id);
 
-  // Hızlı Ekran Kodu Arama (SCF100, STK100, FAT201...)
+  // Spotlight Hızlı Ekran Kodu Arama (SCF100, STK100, FAT201...)
   const [cmdQuery, setCmdQuery] = useState('');
   const [cmdOpen, setCmdOpen] = useState(false);
   const cmdInputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +102,10 @@ export const App: React.FC = () => {
   const [financeTransactions, setFinanceTransactions] = useState<FinanceTransaction[]>([]);
   const [operations, setOperations] = useState<OperationRecord[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     if (normalizeLocalhostIfNeeded()) return;
@@ -266,7 +274,6 @@ export const App: React.FC = () => {
     }
   };
 
-  // Global Klavye Kısayolları (Ctrl+K / F3 Hızlı Ekran Arama)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -294,53 +301,54 @@ export const App: React.FC = () => {
   });
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || INITIAL_TAB;
+  const userInitial = (user?.displayName || user?.email || 'F').trim().charAt(0).toUpperCase();
 
   const navItems: {
     group: string;
     items: { key: ScreenKey; code: string; label: string; icon: React.ReactNode; docType?: DocType }[];
   }[] = [
     {
-      group: 'Yönetim & Perakende',
+      group: 'Genel & Perakende',
       items: [
-        { key: 'DASHBOARD', code: 'GNL100', label: 'Yönetim Özeti', icon: <LayoutDashboard size={15} /> },
-        { key: 'POS', code: 'POS100', label: 'Hızlı Satış (POS)', icon: <ShoppingCart size={15} /> },
+        { key: 'DASHBOARD', code: 'GNL100', label: 'Yönetim Özeti', icon: <LayoutDashboard size={16} /> },
+        { key: 'POS', code: 'POS100', label: 'Hızlı Satış (POS)', icon: <ShoppingCart size={16} /> },
       ],
     },
     {
-      group: 'Ticari Modüller',
+      group: 'Ticari Yönetimi',
       items: [
-        { key: 'CONTACTS', code: 'SCF100', label: 'Cari Hesaplar', icon: <Users size={15} /> },
-        { key: 'PRODUCTS', code: 'STK100', label: 'Stok & Depolar', icon: <Boxes size={15} /> },
-        { key: 'INVOICES', code: 'FAT100', label: 'Faturalar & İrsaliye', icon: <FileText size={15} /> },
+        { key: 'CONTACTS', code: 'SCF100', label: 'Cari Hesaplar', icon: <Users size={16} /> },
+        { key: 'PRODUCTS', code: 'STK100', label: 'Stok & Depolar', icon: <Boxes size={16} /> },
+        { key: 'INVOICES', code: 'FAT100', label: 'Faturalar & İrsaliye', icon: <FileText size={16} /> },
         {
           key: 'DOC_EDITOR',
           code: 'FAT201',
           label: 'Yeni Satış Faturası',
-          icon: <Receipt size={15} />,
+          icon: <Receipt size={16} />,
           docType: 'satis_fatura',
         },
-        { key: 'ORDERS_QUOTES', code: 'SIP100', label: 'Teklif & Siparişler', icon: <ClipboardList size={15} /> },
+        { key: 'ORDERS_QUOTES', code: 'SIP100', label: 'Teklif & Siparişler', icon: <ClipboardList size={16} /> },
       ],
     },
     {
       group: 'Finans & Hazinedarlık',
       items: [
-        { key: 'FINANCE', code: 'KSA100', label: 'Kasa, Banka & Masraf', icon: <Landmark size={15} /> },
-        { key: 'CHECKS', code: 'CEK100', label: 'Çek / Senet & Vade', icon: <Receipt size={15} /> },
+        { key: 'FINANCE', code: 'KSA100', label: 'Kasa, Banka & Masraf', icon: <Landmark size={16} /> },
+        { key: 'CHECKS', code: 'CEK100', label: 'Çek / Senet & Vade', icon: <Receipt size={16} /> },
       ],
     },
     {
       group: 'Operasyon & Kurumsal',
       items: [
-        { key: 'OPERATIONS', code: 'SRV100', label: 'Servis & Üretim BOM', icon: <Wrench size={15} /> },
-        { key: 'HR_BRANCHES', code: 'IKP100', label: 'Personel & Şubeler', icon: <Building2 size={15} /> },
+        { key: 'OPERATIONS', code: 'SRV100', label: 'Servis & Üretim BOM', icon: <Wrench size={16} /> },
+        { key: 'HR_BRANCHES', code: 'IKP100', label: 'Personel & Şubeler', icon: <Building2 size={16} /> },
       ],
     },
   ];
 
   return (
     <div className="erp-shell">
-      {/* Üst Kurumsal Komut Çubuğu */}
+      {/* Modern Frosted Üst Komut Çubuğu */}
       <header className="erp-topbar">
         <div className="erp-brand">
           <button
@@ -351,22 +359,22 @@ export const App: React.FC = () => {
           >
             <Menu size={16} />
           </button>
-          <div className="erp-logo-mark">ERP</div>
+          <div className="erp-logo-mark">FW</div>
           <div className="erp-brand-text">
-            <h1>FEW1N Kurumsal ERP</h1>
-            <span className="erp-brand-sub">Çok Sekmeli Ticari &amp; Operasyon Sistemi</span>
+            <h1>FEW1N ERP</h1>
+            <span className="erp-brand-sub">Bulut Ticari &amp; Operasyon</span>
           </div>
         </div>
 
-        {/* DİA Ekran Kodu & Hızlı Komut Kutusu */}
+        {/* Spotlight Ekran Kodu & Hızlı Komut Kutusu */}
         <div className="erp-command-box">
           <div className="erp-command-input-wrap">
-            <Search size={14} color="#94a3b8" />
+            <Search size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
             <input
               ref={cmdInputRef}
               id="input-screen-launcher"
               className="erp-command-input"
-              placeholder="Ekran kodu veya modül ara (örn: SCF100, STK100, FAT201, POS100)..."
+              placeholder="Modül veya ekran kodu aç (SCF100, STK100, FAT201, POS100)..."
               value={cmdQuery}
               onFocus={() => setCmdOpen(true)}
               onBlur={() => setTimeout(() => setCmdOpen(false), 160)}
@@ -402,7 +410,7 @@ export const App: React.FC = () => {
                     <span className="erp-screen-code">{sc.code}</span>
                     <strong>{sc.title}</strong>
                   </div>
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{sc.group}</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{sc.group}</span>
                 </button>
               ))}
             </div>
@@ -425,17 +433,28 @@ export const App: React.FC = () => {
             ))}
           </select>
 
-          <span className="erp-period-badge">Dönem: 2026</span>
+          <span className="erp-period-badge">2026 Mali Dönem</span>
+
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            className="erp-menu-toggle"
+            title={theme === 'light' ? 'Koyu Temaya Geç' : 'Açık Temaya Geç'}
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          >
+            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
 
           {authReady && user ? (
             <div className="erp-user-pill">
-              <span style={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span className="erp-avatar-circle">{userInitial}</span>
+              <span style={{ maxWidth: 145, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {user.displayName || user.email}
               </span>
               <button
                 id="btn-sign-out"
                 className="erp-menu-toggle"
-                style={{ width: 24, height: 24 }}
+                style={{ width: 27, height: 27, borderRadius: '50%' }}
                 title="Çıkış Yap"
                 onClick={() => signOutUser()}
               >
@@ -445,17 +464,18 @@ export const App: React.FC = () => {
           ) : (
             <button
               id="btn-google-signin"
-              className="btn btn-amber btn-sm"
+              className="btn btn-primary btn-sm"
+              style={{ height: 34, padding: '0 13px', borderRadius: '999px' }}
               onClick={() => requireUser()}
             >
-              <LogIn size={13} /> Google ile Giriş Yap
+              <LogIn size={14} /> Google ile Giriş
             </button>
           )}
         </div>
       </header>
 
       <div className="erp-body">
-        {/* Sol Modül Ağacı */}
+        {/* Modern Yan Navigasyon */}
         <aside className={`erp-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
           {navItems.map((grp) => (
             <div key={grp.group} className="erp-nav-group">
@@ -483,7 +503,7 @@ export const App: React.FC = () => {
           ))}
         </aside>
 
-        {/* Ana Çalışma Alanı ve Çoklu Sekme Çubuğu */}
+        {/* Ana Çalışma Alanı ve Modern Pill Sekme Çubuğu */}
         <main className="erp-main">
           <div className="erp-tabbar" role="tablist">
             {tabs.map((tab) => (
@@ -511,6 +531,18 @@ export const App: React.FC = () => {
                 )}
               </div>
             ))}
+            <button
+              type="button"
+              className="erp-menu-toggle"
+              style={{ width: 29, height: 29, flexShrink: 0 }}
+              title="Yeni Ekran Aç (Ctrl+K)"
+              onClick={() => {
+                cmdInputRef.current?.focus();
+                setCmdOpen(true);
+              }}
+            >
+              <Plus size={14} />
+            </button>
             <div className="erp-tabbar-spacer" />
             {tabs.length > 1 && (
               <button
@@ -548,6 +580,7 @@ export const App: React.FC = () => {
             {tabs.map((tab) => (
               <div
                 key={tab.id}
+                className={tab.id === activeTabId ? 'erp-tab-pane' : undefined}
                 style={{ display: tab.id === activeTabId ? 'block' : 'none' }}
               >
                 {tab.screenKey === 'DASHBOARD' && (
@@ -686,23 +719,23 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Alt Kurumsal Durum & Kısayol Çubuğu */}
+      {/* Alt Modern Durum & Kısayol Çubuğu */}
       <footer className="erp-statusbar">
         <div className="erp-statusbar-group">
           <span>
             <span className={`status-dot ${user ? 'online' : 'guest'}`} />
-            {user ? `Çevrimiçi Oturum: ${user.email}` : 'Misafir Görünümü (Kayıt anında giriş istenir)'}
+            {user ? `Aktif Oturum: ${user.email}` : 'Misafir Modu (İlk kayıtta oturum açılır)'}
           </span>
           <span>Açık Sekme: {tabs.length}</span>
           <span>
-            Cari: {contacts.length} · Stok: {products.length} · Belge: {documents.length}
+            {contacts.length} Cari · {products.length} Stok · {documents.length} Belge
           </span>
         </div>
         <div className="erp-statusbar-group">
-          <span>F2: Kaydet</span>
-          <span>F3 / Ctrl+K: Ekran Kodu Ara</span>
-          <span>F4: Yeni Kart / Satır</span>
-          <span>F8: Yazdır</span>
+          <span><span className="kbd-hint-light">F2</span> Kaydet</span>
+          <span><span className="kbd-hint-light">Ctrl+K</span> Ekran Ara</span>
+          <span><span className="kbd-hint-light">F4</span> Yeni Kayıt</span>
+          <span><span className="kbd-hint-light">F8</span> Yazdır</span>
         </div>
       </footer>
     </div>

@@ -3,6 +3,8 @@ import { User } from 'firebase/auth';
 import {
   AlertTriangle,
   ArrowUpRight,
+  Boxes,
+  ClipboardList,
   Database,
   FileCheck2,
   FilePlus2,
@@ -12,6 +14,7 @@ import {
   ShoppingCart,
   TrendingUp,
   Users,
+  Wrench,
 } from 'lucide-react';
 import {
   CommercialDocument,
@@ -90,7 +93,11 @@ export const DashboardModule: React.FC<DashboardProps> = ({
   const salesDocs = filteredDocs.filter(
     (d) => (d.docType === 'satis_fatura' || d.docType === 'pos_satis') && d.status !== 'iptal'
   );
+  const purchaseDocs = filteredDocs.filter(
+    (d) => d.docType === 'alis_fatura' && d.status !== 'iptal'
+  );
   const totalSales = salesDocs.reduce((acc, d) => acc + d.grandTotal, 0);
+  const totalPurchases = purchaseDocs.reduce((acc, d) => acc + d.grandTotal, 0);
 
   const totalReceivables = contacts
     .filter((c) => c.balance > 0)
@@ -124,6 +131,23 @@ export const DashboardModule: React.FC<DashboardProps> = ({
     (o) => o.status !== 'tamamlandi' && o.status !== 'teslim_edildi'
   );
 
+  const maxBar = Math.max(
+    1,
+    totalCashAndBank,
+    totalSales,
+    totalReceivables,
+    totalPayables,
+    totalPurchases
+  );
+
+  const physicalProducts = filteredProducts.filter((p) => p.itemType !== 'hizmet');
+  const healthyStockRatio =
+    physicalProducts.length > 0
+      ? Math.round(
+          ((physicalProducts.length - criticalProducts.length) / physicalProducts.length) * 100
+        )
+      : 100;
+
   const fetchServerReconciliation = async () => {
     if (!user) return;
     setReportLoading(true);
@@ -156,9 +180,9 @@ export const DashboardModule: React.FC<DashboardProps> = ({
         <div className="erp-toolbar-title">
           <span className="erp-screen-code">GNL100</span>
           <div>
-            <h2>Yönetim Özeti &amp; Hızlı İşlem Merkezi</h2>
+            <h2>Finansal &amp; Operasyonel Yönetim Özeti</h2>
             <span className="erp-toolbar-sub">
-              Ticari hareketler, nakit akışı, kritik stoklar ve bekleyen operasyonlar
+              Gerçek zamanlı ciro, nakit varlıklar, cari risk dengesi ve depo durumu
             </span>
           </div>
         </div>
@@ -168,14 +192,14 @@ export const DashboardModule: React.FC<DashboardProps> = ({
             className="btn btn-amber"
             onClick={() => onOpenScreen('POS')}
           >
-            <ShoppingCart size={14} /> Hızlı Satış POS
+            <ShoppingCart size={15} /> Hızlı Satış POS
           </button>
           <button
             id="btn-quick-sales-invoice"
             className="btn btn-primary"
             onClick={() => onOpenScreen('DOC_EDITOR', 'satis_fatura')}
           >
-            <FilePlus2 size={14} /> Yeni Satış Faturası
+            <FilePlus2 size={15} /> Yeni Satış Faturası
           </button>
           {user && (
             <button
@@ -184,8 +208,8 @@ export const DashboardModule: React.FC<DashboardProps> = ({
               onClick={fetchServerReconciliation}
               disabled={reportLoading}
             >
-              <FileCheck2 size={14} />
-              {reportLoading ? 'Hesaplanıyor...' : 'Mali Mutabakat Özeti'}
+              <FileCheck2 size={15} />
+              {reportLoading ? 'Hesaplanıyor...' : 'Mali Mutabakat Raporu'}
             </button>
           )}
           <button
@@ -194,8 +218,8 @@ export const DashboardModule: React.FC<DashboardProps> = ({
             onClick={onSeedSampleData}
             disabled={seeding}
           >
-            <Database size={14} />
-            {seeding ? 'Yükleniyor...' : 'Örnek Ticari Veri Yükle'}
+            <Database size={15} />
+            {seeding ? 'Yükleniyor...' : 'Örnek Veri Yükle'}
           </button>
         </div>
       </div>
@@ -203,10 +227,9 @@ export const DashboardModule: React.FC<DashboardProps> = ({
       {isEmptyWorkspace && (
         <div className="erp-alert erp-alert-info">
           <div>
-            <strong>Çalışma alanınız hazır.</strong> Yeni cari, stok veya fatura ekleyerek hemen
-            başlayabilir ya da tüm modülleri dolu görmek için sağ üstteki{' '}
-            <strong>Örnek Ticari Veri Yükle</strong> butonuna tıklayabilirsiniz. (İlk kayıt işleminde
-            Google hesabınızla güvenli oturum açılır.)
+            <strong>Modern bulut ERP çalışma alanınız hazır.</strong> Tüm modülleri gerçekçi ticari
+            kayıtlarla incelemek için <strong>Örnek Veri Yükle</strong> butonuna tıklayabilir veya
+            doğrudan kendi cari/stok kartlarınızı oluşturabilirsiniz.
           </div>
           <button
             id="btn-banner-seed"
@@ -225,6 +248,215 @@ export const DashboardModule: React.FC<DashboardProps> = ({
         </div>
       )}
 
+      {/* Modern Metrik Kartları */}
+      <div className="kpi-strip">
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>Toplam Satış Cirosu</span>
+            <span
+              className="kpi-icon-well"
+              style={{ background: 'var(--brand-blue-soft)', color: 'var(--brand-blue)' }}
+            >
+              <TrendingUp size={17} />
+            </span>
+          </div>
+          <div className="kpi-value">{formatCurrency(totalSales)}</div>
+          <div className="kpi-foot">{salesDocs.length} onaylı satış &amp; POS belgesi</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>Müşteri Alacakları (120)</span>
+            <span
+              className="kpi-icon-well"
+              style={{ background: 'var(--emerald-bg)', color: 'var(--emerald-600)' }}
+            >
+              <Users size={17} />
+            </span>
+          </div>
+          <div className="kpi-value" style={{ color: 'var(--emerald-600)' }}>
+            {formatCurrency(totalReceivables)}
+          </div>
+          <div className="kpi-foot">
+            Tedarikçi Borcu (320):{' '}
+            <strong style={{ color: 'var(--crimson-600)' }}>{formatCurrency(totalPayables)}</strong>
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>Kasa &amp; Banka Mevcudu</span>
+            <span
+              className="kpi-icon-well"
+              style={{ background: 'var(--amber-bg)', color: 'var(--amber-700)' }}
+            >
+              <Landmark size={17} />
+            </span>
+          </div>
+          <div className="kpi-value">{formatCurrency(totalCashAndBank)}</div>
+          <div className="kpi-foot">
+            Portföyde {portfolioChecks.length} çek/senet · {pendingOrders.length} açık sipariş
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>Envanter &amp; Servis Sağlığı</span>
+            <span
+              className="kpi-icon-well"
+              style={{
+                background: criticalProducts.length ? 'var(--crimson-bg)' : 'var(--emerald-bg)',
+                color: criticalProducts.length ? 'var(--crimson-600)' : 'var(--emerald-600)',
+              }}
+            >
+              <AlertTriangle size={17} />
+            </span>
+          </div>
+          <div
+            className="kpi-value"
+            style={{ color: criticalProducts.length ? 'var(--crimson-600)' : undefined }}
+          >
+            {criticalProducts.length} Kritik Stok
+          </div>
+          <div className="kpi-foot">
+            Stok yeterliliği %{healthyStockRatio} · {openOps.length} aktif servis/üretim
+          </div>
+        </div>
+      </div>
+
+      {/* Hızlı İşlem Başlatıcıları */}
+      <div className="quick-actions-grid">
+        <button
+          type="button"
+          className="quick-action-tile"
+          onClick={() => onOpenScreen('CONTACTS')}
+        >
+          <span className="quick-action-icon">
+            <Users size={17} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>Cari &amp; Ekstre</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>SCF100 · {contacts.length} kayıt</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-tile"
+          onClick={() => onOpenScreen('PRODUCTS')}
+        >
+          <span className="quick-action-icon">
+            <Boxes size={17} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>Stok &amp; Barkod</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>STK100 · {products.length} ürün</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-tile"
+          onClick={() => onOpenScreen('ORDERS_QUOTES')}
+        >
+          <span className="quick-action-icon">
+            <ClipboardList size={17} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>Teklif &amp; Sipariş</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>SIP100 · Tek tık fatura</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-tile"
+          onClick={() => onOpenScreen('FINANCE')}
+        >
+          <span className="quick-action-icon">
+            <Landmark size={17} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>Kasa &amp; Banka</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>KSA100 · Tahsilat &amp; gider</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="quick-action-tile"
+          onClick={() => onOpenScreen('OPERATIONS')}
+        >
+          <span className="quick-action-icon">
+            <Wrench size={17} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>Servis &amp; Üretim</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>SRV100 · İş emri &amp; BOM</div>
+          </div>
+        </button>
+      </div>
+
+      {/* Görsel Finansal Denge Çubukları */}
+      <div className="form-panel" style={{ marginBottom: 16 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 14,
+            flexWrap: 'wrap',
+            gap: 8,
+          }}
+        >
+          <div>
+            <strong style={{ fontSize: 14.5 }}>Canlı Finansal Bilanço &amp; Likidite Dağılımı</strong>
+            <span className="erp-toolbar-sub">
+              Kasa/Banka varlıkları, satış hacmi ve cari alacak-borç dengesinin karşılaştırmalı görünümü
+            </span>
+          </div>
+          <span className="badge badge-blue">Canlı Veri Senkronizasyonu</span>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 16,
+          }}
+        >
+          {[
+            { label: 'Kasa & Banka Hazır Değerler', val: totalCashAndBank, color: 'var(--brand-blue)' },
+            { label: 'Dönem Satış Hacmi', val: totalSales, color: 'var(--emerald-600)' },
+            { label: 'Ticari Alacaklar (120)', val: totalReceivables, color: 'hsl(200, 82%, 44%)' },
+            { label: 'Ticari Borçlar & Alış (320)', val: totalPayables + totalPurchases, color: 'var(--crimson-600)' },
+          ].map((row) => (
+            <div key={row.label}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: 12.5,
+                  marginBottom: 6,
+                }}
+              >
+                <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{row.label}</span>
+                <strong className="input-mono">{formatCurrency(row.val)}</strong>
+              </div>
+              <div className="progress-track">
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${Math.max(4, Math.round((row.val / maxBar) * 100))}%`,
+                    background: row.color,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {execReport && (
         <div className="form-panel">
           <div
@@ -232,15 +464,15 @@ export const DashboardModule: React.FC<DashboardProps> = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 10,
+              marginBottom: 12,
             }}
           >
             <div>
               <strong>Doğrulanmış Mali Mutabakat &amp; Net İşletme Sermayesi Raporu</strong>
-              <div className="erp-toolbar-sub">
+              <span className="erp-toolbar-sub">
                 Üretim zamanı: {new Date(execReport.generatedAt).toLocaleString('tr-TR')} · Hesap:{' '}
                 {execReport.accountEmail}
-              </div>
+              </span>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn btn-secondary btn-sm" onClick={() => window.print()}>
@@ -282,70 +514,15 @@ export const DashboardModule: React.FC<DashboardProps> = ({
         </div>
       )}
 
-      <div className="kpi-strip">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Toplam Satış Cirosu</span>
-            <TrendingUp size={15} color="var(--brand-blue)" />
-          </div>
-          <div className="kpi-value">{formatCurrency(totalSales)}</div>
-          <div className="kpi-foot">{salesDocs.length} onaylı satış &amp; POS belgesi</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Müşteri Alacakları (120)</span>
-            <Users size={15} color="var(--emerald-600)" />
-          </div>
-          <div className="kpi-value" style={{ color: 'var(--emerald-600)' }}>
-            {formatCurrency(totalReceivables)}
-          </div>
-          <div className="kpi-foot">
-            Tedarikçi Borcu (320):{' '}
-            <strong style={{ color: 'var(--crimson-600)' }}>{formatCurrency(totalPayables)}</strong>
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Kasa &amp; Banka Mevcudu</span>
-            <Landmark size={15} color="var(--brand-amber)" />
-          </div>
-          <div className="kpi-value">{formatCurrency(totalCashAndBank)}</div>
-          <div className="kpi-foot">
-            Portföyde {portfolioChecks.length} çek/senet · {pendingOrders.length} açık sipariş/teklif
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>Kritik Stok &amp; Operasyon</span>
-            <AlertTriangle size={15} color="var(--crimson-600)" />
-          </div>
-          <div className="kpi-value" style={{ color: criticalProducts.length ? 'var(--crimson-600)' : undefined }}>
-            {criticalProducts.length} Ürün
-          </div>
-          <div className="kpi-foot">{openOps.length} aktif teknik servis / üretim kaydı</div>
-        </div>
-      </div>
-
       <div className="split-2">
         <div className="grid-card">
-          <div
-            style={{
-              padding: '10px 12px',
-              borderBottom: '1px solid var(--border-light)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
+          <div className="card-section-header">
             <strong>Son Ticari Belgeler (Fatura / Sipariş / POS)</strong>
             <button
               className="btn btn-secondary btn-sm"
               onClick={() => onOpenScreen('INVOICES')}
             >
-              Tüm Faturalar <ArrowUpRight size={12} />
+              Tüm Belgeler <ArrowUpRight size={13} />
             </button>
           </div>
           <div className="table-scroll">
@@ -365,9 +542,13 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                   <tr key={d.id}>
                     <td className="code-cell">{d.docNo}</td>
                     <td>{d.docType.replace('_', ' ').toUpperCase()}</td>
-                    <td>{d.contactTitle}</td>
+                    <td>
+                      <strong>{d.contactTitle}</strong>
+                    </td>
                     <td>{d.docDate}</td>
-                    <td className="num">{formatCurrency(d.grandTotal)}</td>
+                    <td className="num" style={{ fontWeight: 600 }}>
+                      {formatCurrency(d.grandTotal)}
+                    </td>
                     <td>
                       <span
                         className={`badge ${
@@ -385,7 +566,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                 ))}
                 {filteredDocs.length === 0 && (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
+                    <td colSpan={6} style={{ textAlign: 'center', padding: 26, color: 'var(--text-muted)' }}>
                       Henüz kayıtlı ticari belge bulunmuyor.
                     </td>
                   </tr>
@@ -396,21 +577,13 @@ export const DashboardModule: React.FC<DashboardProps> = ({
         </div>
 
         <div className="grid-card">
-          <div
-            style={{
-              padding: '10px 12px',
-              borderBottom: '1px solid var(--border-light)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
+          <div className="card-section-header">
             <strong>Kritik Stok Uyarıları &amp; Portföy Vadeleri</strong>
             <button
               className="btn btn-secondary btn-sm"
               onClick={() => onOpenScreen('PRODUCTS')}
             >
-              Stok Kartları <RefreshCw size={12} />
+              Stok Yönetimi <RefreshCw size={12} />
             </button>
           </div>
           <div className="table-scroll">
@@ -429,7 +602,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                     <td className="code-cell">{p.code}</td>
                     <td>
                       <span className="badge badge-crimson" style={{ marginRight: 6 }}>
-                        Kritik Stok
+                        Kritik
                       </span>
                       {p.name}
                     </td>
@@ -449,12 +622,14 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                       {c.contactTitle || c.accountName}
                     </td>
                     <td>Vade: {c.dueDate}</td>
-                    <td className="num">{formatCurrency(c.amount, c.currency)}</td>
+                    <td className="num" style={{ fontWeight: 600 }}>
+                      {formatCurrency(c.amount, c.currency)}
+                    </td>
                   </tr>
                 ))}
                 {criticalProducts.length === 0 && portfolioChecks.length === 0 && (
                   <tr>
-                    <td colSpan={4} style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)' }}>
+                    <td colSpan={4} style={{ textAlign: 'center', padding: 26, color: 'var(--text-muted)' }}>
                       Kritik stok uyarısı veya bekleyen çek/senet vadesi yok.
                     </td>
                   </tr>
