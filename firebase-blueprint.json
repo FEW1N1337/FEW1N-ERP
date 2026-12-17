@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "Branch": {
+      "title": "Şube ve Depo Kartı",
+      "description": "İşletmeye ait şube, mağaza, depo veya atölye tanımı",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["sube", "depo", "magaza", "atolye"] },
+        "city": { "type": "string", "maxLength": 60 },
+        "manager": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "code", "name", "type", "city", "isActive", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Cari Hesap Kartı",
+      "description": "Müşteri ve tedarikçi cari hesap kartı ve bakiye özeti",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 160 },
+        "contactType": { "type": "string", "enum": ["musteri", "tedarikci", "her_ikisi"] },
+        "taxOffice": { "type": "string", "maxLength": 80 },
+        "taxNumber": { "type": "string", "maxLength": 20 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 300 },
+        "riskLimit": { "type": "number" },
+        "balance": { "type": "number" },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "code", "title", "contactType", "riskLimit", "balance", "currency", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Stok ve Hizmet Kartı",
+      "description": "Barkodlu stok, hammadde, mamul ve hizmet kartı",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "enum": ["Adet", "Kg", "Koli", "Paket", "Metre", "Saat", "Hizmet"] },
+        "vatRate": { "type": "number", "enum": [0, 1, 10, 20] },
+        "buyPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "criticalQty": { "type": "number" },
+        "warehouseCode": { "type": "string", "maxLength": 32 },
+        "itemType": { "type": "string", "enum": ["ticari_mal", "hammadde", "mamul", "hizmet"] },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "code", "barcode", "name", "category", "unit", "vatRate", "buyPrice", "sellPrice", "stockQty", "criticalQty", "warehouseCode", "itemType", "createdAt", "updatedAt"]
+    },
+    "CommercialDocument": {
+      "title": "Ticari Belge (Teklif, Sipariş, İrsaliye, Fatura, POS)",
+      "description": "Tekliften siparişe ve faturaya dönüşebilen çok satırlı ticari belge",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "docNo": { "type": "string", "maxLength": 40 },
+        "docType": { "type": "string", "enum": ["teklif", "alinan_siparis", "verilen_siparis", "satis_fatura", "alis_fatura", "pos_satis", "irsaliye"] },
+        "docDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "contactId": { "type": "string", "maxLength": 80 },
+        "contactTitle": { "type": "string", "maxLength": 160 },
+        "warehouseCode": { "type": "string", "maxLength": 32 },
+        "paymentMethod": { "type": "string", "enum": ["acik_hesap", "nakit", "kredi_karti", "havale_eft"] },
+        "status": { "type": "string", "enum": ["bekliyor", "onaylandi", "faturalandi", "odendi", "iptal"] },
+        "sourceDocNo": { "type": "string", "maxLength": 40 },
+        "itemsJson": { "type": "string", "maxLength": 15000 },
+        "subTotal": { "type": "number" },
+        "vatTotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "docNo", "docType", "docDate", "contactTitle", "warehouseCode", "paymentMethod", "status", "itemsJson", "subTotal", "vatTotal", "discountTotal", "grandTotal", "createdAt", "updatedAt"]
+    },
+    "FinanceAccount": {
+      "title": "Kasa ve Banka Hesabı",
+      "description": "Nakit kasa, banka mevduat ve POS hesabı kartı",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "accountType": { "type": "string", "enum": ["kasa", "banka", "pos_hesabi"] },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"] },
+        "iban": { "type": "string", "maxLength": 40 },
+        "branchCode": { "type": "string", "maxLength": 32 },
+        "balance": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "code", "name", "accountType", "currency", "branchCode", "balance", "createdAt", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "Finans, Çek/Senet ve Masraf Hareketi",
+      "description": "Tahsilat, tediye, çek/senet vade takibi ve işletme masraf fişi",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "voucherNo": { "type": "string", "maxLength": 40 },
+        "txType": { "type": "string", "enum": ["tahsilat", "tediye", "alinan_cek", "verilen_cek", "senet", "masraf"] },
+        "direction": { "type": "string", "enum": ["giris", "cikis"] },
+        "txDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "accountId": { "type": "string", "maxLength": 80 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "contactId": { "type": "string", "maxLength": 80 },
+        "contactTitle": { "type": "string", "maxLength": 160 },
+        "expenseCategory": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["TRY", "USD", "EUR"] },
+        "status": { "type": "string", "enum": ["tamamlandi", "portfoyde", "tahsil_edildi", "odendi", "cirolandi", "karsiliksiz"] },
+        "serialNo": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "voucherNo", "txType", "direction", "txDate", "dueDate", "accountName", "amount", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "OperationRecord": {
+      "title": "Teknik Servis İş Emri ve Üretim Reçetesi (BOM)",
+      "description": "Teknik servis arıza/cihaz takibi, üretim reçetesi (BOM) ve üretim emri kaydı",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "opNo": { "type": "string", "maxLength": 40 },
+        "opKind": { "type": "string", "enum": ["teknik_servis", "uretim_recetesi", "uretim_emri"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "contactTitle": { "type": "string", "maxLength": 160 },
+        "serialOrProductCode": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["acik", "islemde", "parca_bekliyor", "tamamlandi", "teslim_edildi"] },
+        "priority": { "type": "string", "enum": ["normal", "yuksek", "acil"] },
+        "assignedStaff": { "type": "string", "maxLength": 120 },
+        "branchCode": { "type": "string", "maxLength": 32 },
+        "componentsJson": { "type": "string", "maxLength": 10000 },
+        "estimatedCost": { "type": "number" },
+        "serviceFee": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "opNo", "opKind", "title", "serialOrProductCode", "status", "priority", "branchCode", "componentsJson", "estimatedCost", "serviceFee", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Personel Kartı",
+      "description": "Personel, departman, maaş ve şube atama bilgisi",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 32 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "branchCode": { "type": "string", "maxLength": 32 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "monthlySalary": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["aktif", "izinli", "ayrildi"] },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["ownerId", "code", "fullName", "department", "roleTitle", "branchCode", "monthlySalary", "startDate", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/branches/{branchId}": {
+      "schema": "Branch",
+      "description": "Şube, mağaza, depo ve atölye tanımları"
+    },
+    "/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Müşteri ve tedarikçi cari hesap kartları"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Barkodlu stok, hammadde, mamul ve hizmet kartları"
+    },
+    "/documents/{documentId}": {
+      "schema": "CommercialDocument",
+      "description": "Teklif, sipariş, irsaliye, alış/satış faturası ve perakende POS fişleri"
+    },
+    "/financeAccounts/{accountId}": {
+      "schema": "FinanceAccount",
+      "description": "Kasa, banka ve POS hesapları"
+    },
+    "/financeTransactions/{txId}": {
+      "schema": "FinanceTransaction",
+      "description": "Tahsilat, tediye, çek/senet vade hareketleri ve işletme masrafları"
+    },
+    "/operations/{opId}": {
+      "schema": "OperationRecord",
+      "description": "Teknik servis iş emirleri, üretim reçeteleri (BOM) ve üretim emirleri"
+    },
+    "/employees/{employeeId}": {
+      "schema": "Employee",
+      "description": "Personel ve İK kartları"
+    }
+  }
+}

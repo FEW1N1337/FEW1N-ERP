@@ -1,0 +1,31 @@
+{
+  "name": "few1n-erp",
+  "version": "1.0.0",
+  "description": "DİA tarzı çok sekmeli kurumsal bulut Web ERP sistemi",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.tsx --bundle --outfile=public/bundle.js --format=esm --platform=browser --target=es2020 --minify",
+    "typecheck": "tsc --noEmit",
+    "lint:rules": "eslint firestore.rules",
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase": "^11.3.1",
+    "firebase-admin": "^13.1.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "latest",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.20.1",
+    "typescript": "^5.7.3"
+  }
+}

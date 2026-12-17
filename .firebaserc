@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "causal-artifact-l7jcg",
+    "production": "causal-artifact-l7jcg"
+  }
+}

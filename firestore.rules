@@ -1,0 +1,267 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - branches/{branchId}: ownerId (string, required, immutable, <=128), code (string, required, <=32), name (string, required, <=120), type (enum, required), city (string, required, <=60), manager (string, optional, <=100), phone (string, optional, <=30), isActive (bool, required), createdAt (number, required, immutable), updatedAt (number, required)
+// - contacts/{contactId}: ownerId (string, required, immutable, <=128), code (string, required, <=32), title (string, required, <=160), contactType (enum, required), taxOffice (string, optional, <=80), taxNumber (string, optional, <=20), phone (string, optional, <=30), email (string, optional, <=120), city (string, optional, <=60), address (string, optional, <=300), riskLimit (number, required), balance (number, required), currency (enum, required), isActive (bool, required), createdAt (number, required, immutable), updatedAt (number, required)
+// - products/{productId}: ownerId (string, required, immutable, <=128), code (string, required, <=40), barcode (string, required, <=64), name (string, required, <=160), category (string, required, <=80), unit (enum, required), vatRate (enum number, required), buyPrice (number, required), sellPrice (number, required), stockQty (number, required), criticalQty (number, required), warehouseCode (string, required, <=32), itemType (enum, required), createdAt (number, required, immutable), updatedAt (number, required)
+// - documents/{documentId}: ownerId (string, required, immutable, <=128), docNo (string, required, <=40), docType (enum, required), docDate (string, required, <=20), dueDate (string, optional, <=20), contactId (string, optional, <=80), contactTitle (string, required, <=160), warehouseCode (string, required, <=32), paymentMethod (enum, required), status (enum, required), sourceDocNo (string, optional, <=40), itemsJson (string, required, <=15000), subTotal (number, required), vatTotal (number, required), discountTotal (number, required), grandTotal (number, required), notes (string, optional, <=500), createdAt (number, required, immutable), updatedAt (number, required)
+// - financeAccounts/{accountId}: ownerId (string, required, immutable, <=128), code (string, required, <=32), name (string, required, <=120), accountType (enum, required), currency (enum, required), iban (string, optional, <=40), branchCode (string, required, <=32), balance (number, required), createdAt (number, required, immutable), updatedAt (number, required)
+// - financeTransactions/{txId}: ownerId (string, required, immutable, <=128), voucherNo (string, required, <=40), txType (enum, required), direction (enum, required), txDate (string, required, <=20), dueDate (string, required, <=20), accountId (string, optional, <=80), accountName (string, required, <=120), contactId (string, optional, <=80), contactTitle (string, optional, <=160), expenseCategory (string, optional, <=80), amount (number, required), currency (enum, required), status (enum, required), serialNo (string, optional, <=50), description (string, optional, <=400), createdAt (number, required, immutable), updatedAt (number, required)
+// - operations/{opId}: ownerId (string, required, immutable, <=128), opNo (string, required, <=40), opKind (enum, required), title (string, required, <=160), contactTitle (string, optional, <=160), serialOrProductCode (string, required, <=80), status (enum, required), priority (enum, required), assignedStaff (string, optional, <=120), branchCode (string, required, <=32), componentsJson (string, required, <=10000), estimatedCost (number, required), serviceFee (number, required), notes (string, optional, <=600), createdAt (number, required, immutable), updatedAt (number, required)
+// - employees/{employeeId}: ownerId (string, required, immutable, <=128), code (string, required, <=32), fullName (string, required, <=120), department (string, required, <=80), roleTitle (string, required, <=80), branchCode (string, required, <=32), phone (string, optional, <=30), email (string, optional, <=120), monthlySalary (number, required), startDate (string, required, <=20), status (enum, required), createdAt (number, required, immutable), updatedAt (number, required)
+//
+// Access Matrix:
+// - All 8 collections (branches, contacts, products, documents, financeAccounts, financeTransactions, operations, employees) are tenant-isolated per authenticated owner:
+//   - get, list: owner only (resource.data.ownerId == request.auth.uid)
+//   - create: authenticated owner only (request.resource.data.ownerId == request.auth.uid) + strict isValidX schema/bounds
+//   - update: owner only (resource.data.ownerId == request.auth.uid) + ownerId & createdAt immutable + strict isValidX schema/bounds
+//   - delete: owner only (resource.data.ownerId == request.auth.uid)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isCreatingAsOwner() {
+      return isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['ownerId', 'code', 'name', 'type', 'city', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'name', 'type', 'city', 'manager', 'phone', 'isActive', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.type in ['sube', 'depo', 'magaza', 'atolye']
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 60
+        && (!('manager' in data) || (data.manager is string && data.manager.size() <= 100))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && data.isActive is bool
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['ownerId', 'code', 'title', 'contactType', 'riskLimit', 'balance', 'currency', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'title', 'contactType', 'taxOffice', 'taxNumber', 'phone', 'email', 'city', 'address', 'riskLimit', 'balance', 'currency', 'isActive', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.contactType in ['musteri', 'tedarikci', 'her_ikisi']
+        && (!('taxOffice' in data) || (data.taxOffice is string && data.taxOffice.size() <= 80))
+        && (!('taxNumber' in data) || (data.taxNumber is string && data.taxNumber.size() <= 20))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 60))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 300))
+        && data.riskLimit is number && data.riskLimit >= 0 && data.riskLimit <= 1000000000
+        && data.balance is number && data.balance >= -1000000000 && data.balance <= 1000000000
+        && data.currency in ['TRY', 'USD', 'EUR']
+        && data.isActive is bool
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['ownerId', 'code', 'barcode', 'name', 'category', 'unit', 'vatRate', 'buyPrice', 'sellPrice', 'stockQty', 'criticalQty', 'warehouseCode', 'itemType', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'barcode', 'name', 'category', 'unit', 'vatRate', 'buyPrice', 'sellPrice', 'stockQty', 'criticalQty', 'warehouseCode', 'itemType', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 40
+        && data.barcode is string && data.barcode.size() >= 1 && data.barcode.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.unit in ['Adet', 'Kg', 'Koli', 'Paket', 'Metre', 'Saat', 'Hizmet']
+        && data.vatRate in [0, 1, 10, 20]
+        && data.buyPrice is number && data.buyPrice >= 0 && data.buyPrice <= 100000000
+        && data.sellPrice is number && data.sellPrice >= 0 && data.sellPrice <= 100000000
+        && data.stockQty is number && data.stockQty >= -1000000 && data.stockQty <= 10000000
+        && data.criticalQty is number && data.criticalQty >= 0 && data.criticalQty <= 1000000
+        && data.warehouseCode is string && data.warehouseCode.size() >= 1 && data.warehouseCode.size() <= 32
+        && data.itemType in ['ticari_mal', 'hammadde', 'mamul', 'hizmet']
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll(['ownerId', 'docNo', 'docType', 'docDate', 'contactTitle', 'warehouseCode', 'paymentMethod', 'status', 'itemsJson', 'subTotal', 'vatTotal', 'discountTotal', 'grandTotal', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'docNo', 'docType', 'docDate', 'dueDate', 'contactId', 'contactTitle', 'warehouseCode', 'paymentMethod', 'status', 'sourceDocNo', 'itemsJson', 'subTotal', 'vatTotal', 'discountTotal', 'grandTotal', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.docNo is string && data.docNo.size() >= 1 && data.docNo.size() <= 40
+        && data.docType in ['teklif', 'alinan_siparis', 'verilen_siparis', 'satis_fatura', 'alis_fatura', 'pos_satis', 'irsaliye']
+        && data.docDate is string && data.docDate.size() >= 8 && data.docDate.size() <= 20
+        && (!('dueDate' in data) || (data.dueDate is string && data.dueDate.size() <= 20))
+        && (!('contactId' in data) || (data.contactId is string && data.contactId.size() <= 80))
+        && data.contactTitle is string && data.contactTitle.size() >= 1 && data.contactTitle.size() <= 160
+        && data.warehouseCode is string && data.warehouseCode.size() >= 1 && data.warehouseCode.size() <= 32
+        && data.paymentMethod in ['acik_hesap', 'nakit', 'kredi_karti', 'havale_eft']
+        && data.status in ['bekliyor', 'onaylandi', 'faturalandi', 'odendi', 'iptal']
+        && (!('sourceDocNo' in data) || (data.sourceDocNo is string && data.sourceDocNo.size() <= 40))
+        && data.itemsJson is string && data.itemsJson.size() >= 2 && data.itemsJson.size() <= 15000
+        && data.subTotal is number && data.subTotal >= 0 && data.subTotal <= 1000000000
+        && data.vatTotal is number && data.vatTotal >= 0 && data.vatTotal <= 1000000000
+        && data.discountTotal is number && data.discountTotal >= 0 && data.discountTotal <= 1000000000
+        && data.grandTotal is number && data.grandTotal >= 0 && data.grandTotal <= 1000000000
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidFinanceAccount(data) {
+      return data.keys().hasAll(['ownerId', 'code', 'name', 'accountType', 'currency', 'branchCode', 'balance', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'name', 'accountType', 'currency', 'iban', 'branchCode', 'balance', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.accountType in ['kasa', 'banka', 'pos_hesabi']
+        && data.currency in ['TRY', 'USD', 'EUR']
+        && (!('iban' in data) || (data.iban is string && data.iban.size() <= 40))
+        && data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 32
+        && data.balance is number && data.balance >= -1000000000 && data.balance <= 1000000000
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidFinanceTransaction(data) {
+      return data.keys().hasAll(['ownerId', 'voucherNo', 'txType', 'direction', 'txDate', 'dueDate', 'accountName', 'amount', 'currency', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'voucherNo', 'txType', 'direction', 'txDate', 'dueDate', 'accountId', 'accountName', 'contactId', 'contactTitle', 'expenseCategory', 'amount', 'currency', 'status', 'serialNo', 'description', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.voucherNo is string && data.voucherNo.size() >= 1 && data.voucherNo.size() <= 40
+        && data.txType in ['tahsilat', 'tediye', 'alinan_cek', 'verilen_cek', 'senet', 'masraf']
+        && data.direction in ['giris', 'cikis']
+        && data.txDate is string && data.txDate.size() >= 8 && data.txDate.size() <= 20
+        && data.dueDate is string && data.dueDate.size() >= 8 && data.dueDate.size() <= 20
+        && (!('accountId' in data) || (data.accountId is string && data.accountId.size() <= 80))
+        && data.accountName is string && data.accountName.size() >= 1 && data.accountName.size() <= 120
+        && (!('contactId' in data) || (data.contactId is string && data.contactId.size() <= 80))
+        && (!('contactTitle' in data) || (data.contactTitle is string && data.contactTitle.size() <= 160))
+        && (!('expenseCategory' in data) || (data.expenseCategory is string && data.expenseCategory.size() <= 80))
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000000
+        && data.currency in ['TRY', 'USD', 'EUR']
+        && data.status in ['tamamlandi', 'portfoyde', 'tahsil_edildi', 'odendi', 'cirolandi', 'karsiliksiz']
+        && (!('serialNo' in data) || (data.serialNo is string && data.serialNo.size() <= 50))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidOperation(data) {
+      return data.keys().hasAll(['ownerId', 'opNo', 'opKind', 'title', 'serialOrProductCode', 'status', 'priority', 'branchCode', 'componentsJson', 'estimatedCost', 'serviceFee', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'opNo', 'opKind', 'title', 'contactTitle', 'serialOrProductCode', 'status', 'priority', 'assignedStaff', 'branchCode', 'componentsJson', 'estimatedCost', 'serviceFee', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.opNo is string && data.opNo.size() >= 1 && data.opNo.size() <= 40
+        && data.opKind in ['teknik_servis', 'uretim_recetesi', 'uretim_emri']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && (!('contactTitle' in data) || (data.contactTitle is string && data.contactTitle.size() <= 160))
+        && data.serialOrProductCode is string && data.serialOrProductCode.size() >= 1 && data.serialOrProductCode.size() <= 80
+        && data.status in ['acik', 'islemde', 'parca_bekliyor', 'tamamlandi', 'teslim_edildi']
+        && data.priority in ['normal', 'yuksek', 'acil']
+        && (!('assignedStaff' in data) || (data.assignedStaff is string && data.assignedStaff.size() <= 120))
+        && data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 32
+        && data.componentsJson is string && data.componentsJson.size() >= 2 && data.componentsJson.size() <= 10000
+        && data.estimatedCost is number && data.estimatedCost >= 0 && data.estimatedCost <= 100000000
+        && data.serviceFee is number && data.serviceFee >= 0 && data.serviceFee <= 100000000
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 600))
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['ownerId', 'code', 'fullName', 'department', 'roleTitle', 'branchCode', 'monthlySalary', 'startDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'fullName', 'department', 'roleTitle', 'branchCode', 'phone', 'email', 'monthlySalary', 'startDate', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 80
+        && data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 80
+        && data.branchCode is string && data.branchCode.size() >= 1 && data.branchCode.size() <= 32
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && data.monthlySalary is number && data.monthlySalary >= 0 && data.monthlySalary <= 10000000
+        && data.startDate is string && data.startDate.size() >= 8 && data.startDate.size() <= 20
+        && data.status in ['aktif', 'izinli', 'ayrildi']
+        && data.createdAt is number && data.createdAt >= 0
+        && data.updatedAt is number && data.updatedAt >= 0;
+    }
+
+    match /branches/{branchId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidBranch(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidBranch(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /contacts/{contactId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidContact(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidContact(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /products/{productId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidProduct(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidProduct(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /documents/{documentId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidDocument(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidDocument(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /financeAccounts/{accountId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidFinanceAccount(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidFinanceAccount(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /financeTransactions/{txId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidFinanceTransaction(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidFinanceTransaction(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /operations/{opId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidOperation(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidOperation(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /employees/{employeeId} {
+      allow get, list: if isDocOwner();
+      allow create: if isCreatingAsOwner() && isValidEmployee(request.resource.data);
+      allow update: if isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidEmployee(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+  }
+}
