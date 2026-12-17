@@ -18,6 +18,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  MoreHorizontal,
   Moon,
   Plus,
   Receipt,
@@ -80,7 +81,13 @@ export const App: React.FC = () => {
     needsExternalBrowser: boolean;
   } | null>(null);
 
+  const MOBILE_QUERY = '(max-width: 860px)';
+  const [isMobile, setIsMobile] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches
+  );
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeBranch, setActiveBranch] = useState('ALL');
   const [seeding, setSeeding] = useState(false);
 
@@ -106,6 +113,31 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Mobil / masaüstü kırılım noktası takibi
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const onChange = () => {
+      setIsMobile(mq.matches);
+      if (!mq.matches) {
+        setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const closeMobileUi = () => {
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
+  };
+
+  const openSearch = () => {
+    if (isMobile) setMobileSearchOpen(true);
+    setCmdOpen(true);
+    setTimeout(() => cmdInputRef.current?.focus(), 30);
+  };
 
   useEffect(() => {
     if (normalizeLocalhostIfNeeded()) return;
@@ -284,6 +316,9 @@ export const App: React.FC = () => {
         e.preventDefault();
         cmdInputRef.current?.focus();
         setCmdOpen(true);
+      } else if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -347,7 +382,7 @@ export const App: React.FC = () => {
   ];
 
   return (
-    <div className="erp-shell">
+    <div className={`erp-shell ${mobileSearchOpen ? 'mobile-search-open' : ''}`}>
       {/* Modern Frosted Üst Komut Çubuğu */}
       <header className="erp-topbar">
         <div className="erp-brand">
@@ -355,7 +390,7 @@ export const App: React.FC = () => {
             id="btn-toggle-sidebar"
             className="erp-menu-toggle"
             title="Menüyü Aç / Kapat"
-            onClick={() => setSidebarOpen((p) => !p)}
+            onClick={() => (isMobile ? setMobileMenuOpen((p) => !p) : setSidebarOpen((p) => !p))}
           >
             <Menu size={16} />
           </button>
@@ -377,7 +412,12 @@ export const App: React.FC = () => {
               placeholder="Modül veya ekran kodu aç (SCF100, STK100, FAT201, POS100)..."
               value={cmdQuery}
               onFocus={() => setCmdOpen(true)}
-              onBlur={() => setTimeout(() => setCmdOpen(false), 160)}
+              onBlur={() =>
+                setTimeout(() => {
+                  setCmdOpen(false);
+                  setMobileSearchOpen(false);
+                }, 160)
+              }
               onChange={(e) => {
                 setCmdQuery(e.target.value);
                 setCmdOpen(true);
@@ -388,6 +428,8 @@ export const App: React.FC = () => {
                   openScreenTab(chosen.screenKey, chosen.defaultDocType);
                   setCmdQuery('');
                   setCmdOpen(false);
+                  closeMobileUi();
+                  cmdInputRef.current?.blur();
                 }
               }}
             />
@@ -404,6 +446,7 @@ export const App: React.FC = () => {
                     openScreenTab(sc.screenKey, sc.defaultDocType);
                     setCmdQuery('');
                     setCmdOpen(false);
+                    closeMobileUi();
                   }}
                 >
                   <div>
@@ -418,6 +461,15 @@ export const App: React.FC = () => {
         </div>
 
         <div className="erp-topbar-actions">
+          <button
+            id="btn-mobile-search"
+            type="button"
+            className="erp-menu-toggle mobile-only"
+            title="Ekran Ara"
+            onClick={openSearch}
+          >
+            <Search size={16} />
+          </button>
           <select
             id="select-active-branch"
             className="erp-branch-select"
@@ -476,7 +528,15 @@ export const App: React.FC = () => {
 
       <div className="erp-body">
         {/* Modern Yan Navigasyon */}
-        <aside className={`erp-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
+        <div
+          className={`mobile-overlay ${isMobile && mobileMenuOpen ? 'show' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <aside
+          className={`erp-sidebar ${!isMobile && !sidebarOpen ? 'collapsed' : ''} ${
+            isMobile && mobileMenuOpen ? 'mobile-open' : ''
+          }`}
+        >
           {navItems.map((grp) => (
             <div key={grp.group} className="erp-nav-group">
               <div className="erp-nav-group-title">{grp.group}</div>
@@ -489,7 +549,10 @@ export const App: React.FC = () => {
                     key={item.code}
                     id={`nav-${item.code.toLowerCase()}`}
                     className={`erp-nav-btn ${isActive ? 'active' : ''}`}
-                    onClick={() => openScreenTab(item.key, item.docType)}
+                    onClick={() => {
+                      openScreenTab(item.key, item.docType);
+                      setMobileMenuOpen(false);
+                    }}
                   >
                     <span className="erp-nav-btn-left">
                       {item.icon}
@@ -536,10 +599,7 @@ export const App: React.FC = () => {
               className="erp-menu-toggle"
               style={{ width: 29, height: 29, flexShrink: 0 }}
               title="Yeni Ekran Aç (Ctrl+K)"
-              onClick={() => {
-                cmdInputRef.current?.focus();
-                setCmdOpen(true);
-              }}
+              onClick={openSearch}
             >
               <Plus size={14} />
             </button>
@@ -718,6 +778,41 @@ export const App: React.FC = () => {
           </div>
         </main>
       </div>
+
+      {/* Mobil Alt Gezinme Çubuğu */}
+      <nav className="mobile-bottom-nav" aria-label="Mobil gezinme">
+        {(
+          [
+            { key: 'DASHBOARD', label: 'Özet', icon: <LayoutDashboard size={19} /> },
+            { key: 'POS', label: 'Satış', icon: <ShoppingCart size={19} /> },
+            { key: 'CONTACTS', label: 'Cari', icon: <Users size={19} /> },
+            { key: 'INVOICES', label: 'Fatura', icon: <FileText size={19} /> },
+          ] as { key: ScreenKey; label: string; icon: React.ReactNode }[]
+        ).map((b) => (
+          <button
+            key={b.key}
+            id={`mnav-${b.key.toLowerCase()}`}
+            type="button"
+            className={activeTab.screenKey === b.key && !mobileMenuOpen ? 'active' : ''}
+            onClick={() => {
+              openScreenTab(b.key);
+              closeMobileUi();
+            }}
+          >
+            {b.icon}
+            <span>{b.label}</span>
+          </button>
+        ))}
+        <button
+          id="mnav-menu"
+          type="button"
+          className={mobileMenuOpen ? 'active' : ''}
+          onClick={() => setMobileMenuOpen((p) => !p)}
+        >
+          <MoreHorizontal size={19} />
+          <span>Menü</span>
+        </button>
+      </nav>
 
       {/* Alt Modern Durum & Kısayol Çubuğu */}
       <footer className="erp-statusbar">
