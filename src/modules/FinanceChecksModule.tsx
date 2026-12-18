@@ -7,7 +7,7 @@ import {
   setDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { CheckCircle2, Landmark, Plus, Receipt, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, Landmark, Plus, Printer, Receipt, Trash2, X } from 'lucide-react';
 import { OperationType, db, handleFirestoreError } from '../firebase';
 import {
   Branch,
@@ -64,6 +64,91 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
     serialNo: '',
     description: '',
   });
+
+  // Hesaplar Arası Virman (Kasa <-> Banka Transfer)
+  const [virmanModal, setVirmanModal] = useState(false);
+  const [virmanForm, setVirmanForm] = useState({
+    fromAccountId: '',
+    toAccountId: '',
+    amount: 0,
+    txDate: todayISO(),
+    description: 'Hesaplar arası virman transferi',
+  });
+  // Hesap Ekstresi
+  const [statementAccount, setStatementAccount] = useState<FinanceAccount | null>(null);
+  // Döviz Kurları (TRY karşılık hesabı için düzenlenebilir)
+  const [usdRate, setUsdRate] = useState<number>(36.5);
+  const [eurRate, setEurRate] = useState<number>(39.2);
+
+  const handleSaveVirman = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const fromAcc = financeAccounts.find((a) => a.id === virmanForm.fromAccountId);
+    const toAcc = financeAccounts.find((a) => a.id === virmanForm.toAccountId);
+    const amt = Number(virmanForm.amount || 0);
+    if (!fromAcc || !toAcc || fromAcc.id === toAcc.id || amt <= 0) {
+      alert('Lütfen farklı iki hesap ve 0\'dan büyük bir tutar seçin.');
+      return;
+    }
+    const user = await requireUser();
+    if (!user) return;
+    const now = Date.now();
+    const vNo = `VRM-${String(now).slice(-6)}`;
+    const batch = writeBatch(db);
+    try {
+      batch.set(doc(collection(db, 'financeTransactions')), {
+        ownerId: user.uid,
+        voucherNo: `${vNo}-C`,
+        txType: 'tediye',
+        direction: 'cikis',
+        txDate: virmanForm.txDate,
+        dueDate: virmanForm.txDate,
+        accountId: fromAcc.id,
+        accountName: fromAcc.name.slice(0, 120),
+        contactId: '',
+        contactTitle: `Virman → ${toAcc.name}`.slice(0, 160),
+        expenseCategory: '',
+        amount: Number(amt.toFixed(2)),
+        currency: fromAcc.currency,
+        status: 'tamamlandi',
+        serialNo: vNo,
+        description: virmanForm.description.trim().slice(0, 400),
+        createdAt: now,
+        updatedAt: now,
+      });
+      batch.set(doc(collection(db, 'financeTransactions')), {
+        ownerId: user.uid,
+        voucherNo: `${vNo}-G`,
+        txType: 'tahsilat',
+        direction: 'giris',
+        txDate: virmanForm.txDate,
+        dueDate: virmanForm.txDate,
+        accountId: toAcc.id,
+        accountName: toAcc.name.slice(0, 120),
+        contactId: '',
+        contactTitle: `Virman ← ${fromAcc.name}`.slice(0, 160),
+        expenseCategory: '',
+        amount: Number(amt.toFixed(2)),
+        currency: toAcc.currency,
+        status: 'tamamlandi',
+        serialNo: vNo,
+        description: virmanForm.description.trim().slice(0, 400),
+        createdAt: now + 1,
+        updatedAt: now + 1,
+      });
+      batch.update(doc(db, 'financeAccounts', fromAcc.id), {
+        balance: Number((fromAcc.balance - amt).toFixed(2)),
+        updatedAt: now,
+      });
+      batch.update(doc(db, 'financeAccounts', toAcc.id), {
+        balance: Number((toAcc.balance + amt).toFixed(2)),
+        updatedAt: now,
+      });
+      await batch.commit();
+      setVirmanModal(false);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'financeTransactions');
+    }
+  };
   const [saving, setSaving] = useState(false);
 
   const visibleAccounts =
@@ -241,19 +326,36 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
         </div>
         <div className="erp-toolbar-actions">
           {mode === 'FINANCE' && (
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-                setAccForm({
-                  ...accForm,
-                  code: `102.0${financeAccounts.length + 1}`,
-                  name: '',
-                });
-                setAccountModal(true);
-              }}
-            >
-              <Landmark size={14} /> Yeni Kasa / Banka Kartı
-            </button>
+            <>
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setVirmanForm({
+                    fromAccountId: financeAccounts[0]?.id || '',
+                    toAccountId: financeAccounts[1]?.id || financeAccounts[0]?.id || '',
+                    amount: 0,
+                    txDate: todayISO(),
+                    description: 'Hesaplar arası virman transferi',
+                  });
+                  setVirmanModal(true);
+                }}
+              >
+                <ArrowLeftRight size={14} /> Virman (Transfer)
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setAccForm({
+                    ...accForm,
+                    code: `102.0${financeAccounts.length + 1}`,
+                    name: '',
+                  });
+                  setAccountModal(true);
+                }}
+              >
+                <Landmark size={14} /> Yeni Kasa / Banka Kartı
+              </button>
+            </>
           )}
           <button
             className="btn btn-primary"
@@ -274,20 +376,63 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
       </div>
 
       {mode === 'FINANCE' ? (
-        <div className="kpi-strip">
-          {visibleAccounts.map((acc) => (
-            <div key={acc.id} className="kpi-card">
-              <div className="kpi-label">
-                <span>
-                  {acc.code} · {acc.accountType.replace('_', ' ').toUpperCase()}
-                </span>
-                <span>{acc.branchCode}</span>
-              </div>
-              <div className="kpi-value">{formatCurrency(acc.balance, acc.currency)}</div>
-              <div className="kpi-foot">{acc.name}</div>
+        <>
+          <div className="filter-bar" style={{ marginBottom: 14, borderRadius: 'var(--radius-md)' }}>
+            <strong style={{ fontSize: 12.5 }}>Döviz Kurları &amp; Toplam Likidite (TL Karşılığı):</strong>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>USD/TRY:</span>
+              <input
+                type="number"
+                step="0.05"
+                className="input input-mono"
+                style={{ width: 82 }}
+                value={usdRate}
+                onChange={(e) => setUsdRate(Number(e.target.value) || 0)}
+              />
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>EUR/TRY:</span>
+              <input
+                type="number"
+                step="0.05"
+                className="input input-mono"
+                style={{ width: 82 }}
+                value={eurRate}
+                onChange={(e) => setEurRate(Number(e.target.value) || 0)}
+              />
             </div>
-          ))}
-        </div>
+            <div style={{ marginLeft: 'auto', fontWeight: 700, fontSize: 14, color: 'var(--brand-blue)' }}>
+              Konsolide Likidite:{' '}
+              {formatCurrency(
+                visibleAccounts.reduce((sum, a) => {
+                  const mult = a.currency === 'USD' ? usdRate : a.currency === 'EUR' ? eurRate : 1;
+                  return sum + a.balance * mult;
+                }, 0)
+              )}
+            </div>
+          </div>
+          <div className="kpi-strip">
+            {visibleAccounts.map((acc) => (
+              <div
+                key={acc.id}
+                className="kpi-card"
+                style={{ cursor: 'pointer' }}
+                title="Hesap Ekstresini Görüntüle"
+                onClick={() => setStatementAccount(acc)}
+              >
+                <div className="kpi-label">
+                  <span>
+                    {acc.code} · {acc.accountType.replace('_', ' ').toUpperCase()}
+                  </span>
+                  <span>{acc.branchCode}</span>
+                </div>
+                <div className="kpi-value">{formatCurrency(acc.balance, acc.currency)}</div>
+                <div className="kpi-foot" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{acc.name}</span>
+                  <span style={{ color: 'var(--brand-blue)', fontWeight: 600 }}>Ekstre →</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       ) : (
         <div className="kpi-strip">
           <div className="kpi-card">
@@ -710,6 +855,198 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
           </form>
         </div>
       )}
+
+      {/* Kasa / Banka Virman (Transfer) Modalı */}
+      {virmanModal && (
+        <div className="modal-backdrop" onClick={() => setVirmanModal(false)}>
+          <form
+            className="modal-card"
+            style={{ maxWidth: 500 }}
+            onSubmit={handleSaveVirman}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3>KSA105 · Kasa / Banka Virman (Hesaplar Arası Transfer)</h3>
+              <button type="button" className="erp-menu-toggle" onClick={() => setVirmanModal(false)}>
+                <X size={15} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="form-grid" style={{ gridTemplateColumns: '1fr' }}>
+                <div className="field">
+                  <label>Kaynak Hesap (Çıkış)</label>
+                  <select
+                    className="select"
+                    value={virmanForm.fromAccountId}
+                    onChange={(e) => setVirmanForm({ ...virmanForm, fromAccountId: e.target.value })}
+                    required
+                  >
+                    {financeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.code} · {a.name} ({formatCurrency(a.balance, a.currency)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Hedef Hesap (Giriş)</label>
+                  <select
+                    className="select"
+                    value={virmanForm.toAccountId}
+                    onChange={(e) => setVirmanForm({ ...virmanForm, toAccountId: e.target.value })}
+                    required
+                  >
+                    {financeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.code} · {a.name} ({formatCurrency(a.balance, a.currency)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Transfer Tutarı</label>
+                  <input
+                    className="input input-mono"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    value={virmanForm.amount}
+                    onChange={(e) => setVirmanForm({ ...virmanForm, amount: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="field">
+                  <label>İşlem Tarihi</label>
+                  <input
+                    className="input"
+                    type="date"
+                    value={virmanForm.txDate}
+                    onChange={(e) => setVirmanForm({ ...virmanForm, txDate: e.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label>Açıklama</label>
+                  <input
+                    className="input"
+                    value={virmanForm.description}
+                    onChange={(e) => setVirmanForm({ ...virmanForm, description: e.target.value })}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={() => setVirmanModal(false)}>
+                Vazgeç
+              </button>
+              <button type="submit" className="btn btn-amber">
+                <ArrowLeftRight size={14} /> Virmanı Onayla
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Kasa / Banka Hesap Ekstresi Modalı */}
+      {statementAccount && (() => {
+        const accTxs = financeTransactions
+          .filter(
+            (t) => t.accountId === statementAccount.id || t.accountName === statementAccount.name
+          )
+          .sort((a, b) => (a.txDate < b.txDate ? 1 : -1));
+        const totalIn = accTxs
+          .filter((t) => t.direction === 'giris')
+          .reduce((s, t) => s + t.amount, 0);
+        const totalOut = accTxs
+          .filter((t) => t.direction === 'cikis')
+          .reduce((s, t) => s + t.amount, 0);
+        return (
+          <div className="modal-backdrop" onClick={() => setStatementAccount(null)}>
+            <div className="modal-card" style={{ maxWidth: 800 }} onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h3>KSA200 · Hesap Ekstresi — {statementAccount.name}</h3>
+                <button
+                  type="button"
+                  className="erp-menu-toggle"
+                  onClick={() => setStatementAccount(null)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              <div className="modal-body">
+                <div className="kpi-strip" style={{ marginBottom: 14 }}>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Güncel Bakiye</div>
+                    <div className="kpi-value">
+                      {formatCurrency(statementAccount.balance, statementAccount.currency)}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Toplam Giriş</div>
+                    <div className="kpi-value" style={{ color: 'var(--emerald-600)' }}>
+                      {formatCurrency(totalIn, statementAccount.currency)}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Toplam Çıkış</div>
+                    <div className="kpi-value" style={{ color: 'var(--crimson-600)' }}>
+                      {formatCurrency(totalOut, statementAccount.currency)}
+                    </div>
+                  </div>
+                </div>
+                <div className="table-scroll">
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>Tarih</th>
+                        <th>Fiş No</th>
+                        <th>Tür</th>
+                        <th>Cari / Açıklama</th>
+                        <th className="num">Giriş</th>
+                        <th className="num">Çıkış</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {accTxs.map((t) => (
+                        <tr key={t.id}>
+                          <td>{t.txDate}</td>
+                          <td className="code-cell">{t.voucherNo}</td>
+                          <td><span className="badge badge-neutral">{t.txType}</span></td>
+                          <td>{t.contactTitle || t.description || '-'}</td>
+                          <td className="num" style={{ color: 'var(--emerald-600)', fontWeight: 600 }}>
+                            {t.direction === 'giris' ? formatCurrency(t.amount, t.currency) : '-'}
+                          </td>
+                          <td className="num" style={{ color: 'var(--crimson-600)', fontWeight: 600 }}>
+                            {t.direction === 'cikis' ? formatCurrency(t.amount, t.currency) : '-'}
+                          </td>
+                        </tr>
+                      ))}
+                      {accTxs.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="empty-state">
+                            Bu hesaba ait henüz hareket kaydı bulunmuyor.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+                  <Printer size={14} /> Ekstreyi Yazdır
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setStatementAccount(null)}
+                >
+                  Kapat
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

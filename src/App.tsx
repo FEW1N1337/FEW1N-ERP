@@ -8,6 +8,7 @@ import {
   where,
 } from 'firebase/firestore';
 import {
+  BarChart3,
   Boxes,
   Building2,
   ClipboardList,
@@ -63,6 +64,7 @@ import { DocumentEditorModule, DocumentsListModule } from './modules/DocumentsMo
 import { PosModule } from './modules/PosModule';
 import { FinanceChecksModule } from './modules/FinanceChecksModule';
 import { HrBranchesModule, OperationsModule } from './modules/OperationsHrModule';
+import { ReportsModule } from './modules/ReportsModule';
 
 const INITIAL_TAB: WorkspaceTab = {
   id: 'tab-dashboard',
@@ -316,6 +318,9 @@ export const App: React.FC = () => {
         e.preventDefault();
         cmdInputRef.current?.focus();
         setCmdOpen(true);
+      } else if (e.key === 'F8') {
+        e.preventDefault();
+        window.print();
       } else if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setMobileSearchOpen(false);
@@ -346,6 +351,7 @@ export const App: React.FC = () => {
       group: 'Genel & Perakende',
       items: [
         { key: 'DASHBOARD', code: 'GNL100', label: 'Yönetim Özeti', icon: <LayoutDashboard size={16} /> },
+        { key: 'REPORTS', code: 'RPR100', label: 'Mali Tablolar & KDV', icon: <BarChart3 size={16} /> },
         { key: 'POS', code: 'POS100', label: 'Hızlı Satış (POS)', icon: <ShoppingCart size={16} /> },
       ],
     },
@@ -671,6 +677,7 @@ export const App: React.FC = () => {
                   <ProductsModule
                     products={products}
                     branches={branches}
+                    documents={documents}
                     activeBranch={activeBranch}
                     requireUser={requireUser}
                   />
@@ -771,6 +778,17 @@ export const App: React.FC = () => {
                     employees={employees}
                     branches={branches}
                     requireUser={requireUser}
+                  />
+                )}
+                {tab.screenKey === 'REPORTS' && (
+                  <ReportsModule
+                    contacts={contacts}
+                    products={products}
+                    documents={documents}
+                    financeAccounts={financeAccounts}
+                    financeTransactions={financeTransactions}
+                    employees={employees}
+                    activeBranch={activeBranch}
                   />
                 )}
               </div>

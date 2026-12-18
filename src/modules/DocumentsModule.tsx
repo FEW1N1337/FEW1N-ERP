@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import { collection, deleteDoc, doc, writeBatch } from 'firebase/firestore';
 import {
+  AlertTriangle,
   ArrowRightCircle,
+  Ban,
+  CheckCircle2,
   Download,
   FilePlus2,
   Printer,
@@ -48,6 +51,17 @@ function calcLine(item: DocumentLineItem): {
   return { net, discount, vat, gross: net + vat };
 }
 
+function buildEttn(docNo: string, createdAt: number): string {
+  const hex = `${docNo}${createdAt}`
+    .split('')
+    .reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 2166136261)
+    .toString(16)
+    .padStart(8, '0')
+    .toUpperCase();
+  const tail = String(createdAt).slice(-12).padStart(12, '0');
+  return `${hex}-E202-4F1N-A89C-${tail}`;
+}
+
 interface DocumentListProps {
   mode: 'INVOICES' | 'ORDERS_QUOTES';
   documents: CommercialDocument[];
@@ -65,6 +79,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
   documents,
   contacts,
   products,
+  financeAccounts,
   activeBranch,
   requireUser,
   onOpenNewDocTab,
@@ -73,6 +88,9 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
   const [docTypeFilter, setDocTypeFilter] = useState<string>('ALL');
   const [previewDoc, setPreviewDoc] = useState<CommercialDocument | null>(null);
   const [convertingId, setConvertingId] = useState<string | null>(null);
+  const [settleDoc, setSettleDoc] = useState<CommercialDocument | null>(null);
+  const [settleAccountId, setSettleAccountId] = useState('');
+  const [settling, setSettling] = useState(false);
 
   const allowedTypes: DocType[] =
     mode === 'INVOICES'
@@ -178,6 +196,138 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
       await batch.commit();
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'documents');
+    } finally {
+      setConvertingId(null);
+    }
+  };
+
+  const handleSettleDoc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settleDoc || settleDoc.grandTotal <= 0) return;
+    const user = await requireUser();
+    if (!user) return;
+    setSettling(true);
+    const now = Date.now();
+    const batch = writeBatch(db);
+    try {
+      const isSale = settleDoc.docType === 'satis_fatura';
+      const acc = financeAccounts.find((a) => a.id === settleAccountId) || financeAccounts[0];
+      batch.update(doc(db, 'documents', settleDoc.id), {
+        status: 'odendi',
+        updatedAt: now,
+      });
+
+      const txRef = doc(collection(db, 'financeTransactions'));
+      batch.set(txRef, {
+        ownerId: user.uid,
+        voucherNo: `KPT-${String(now).slice(-6)}`,
+        txType: isSale ? 'tahsilat' : 'tediye',
+        direction: isSale ? 'giris' : 'cikis',
+        txDate: todayISO(),
+        dueDate: todayISO(),
+        accountId: acc?.id || '',
+        accountName: (acc?.name || 'Merkez Kasa').slice(0, 120),
+        contactId: settleDoc.contactId || '',
+        contactTitle: settleDoc.contactTitle.slice(0, 160),
+        expenseCategory: '',
+        amount: Number(settleDoc.grandTotal.toFixed(2)),
+        currency: 'TRY',
+        status: 'tamamlandi',
+        serialNo: settleDoc.docNo.slice(0, 40),
+        description: `${settleDoc.docNo} evrak kapama ${isSale ? 'tahsilatı' : 'ödemesi'}`,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      if (acc) {
+        const accDelta = isSale ? settleDoc.grandTotal : -settleDoc.grandTotal;
+        batch.update(doc(db, 'financeAccounts', acc.id), {
+          balance: Number((acc.balance + accDelta).toFixed(2)),
+          updatedAt: now,
+        });
+      }
+
+      if (settleDoc.contactId) {
+        const contact = contacts.find((c) => c.id === settleDoc.contactId);
+        if (contact) {
+          const balDelta = isSale ? -settleDoc.grandTotal : settleDoc.grandTotal;
+          batch.update(doc(db, 'contacts', contact.id), {
+            balance: Number((contact.balance + balDelta).toFixed(2)),
+            updatedAt: now,
+          });
+        }
+      }
+
+      await batch.commit();
+      setSettleDoc(null);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'documents');
+    } finally {
+      setSettling(false);
+    }
+  };
+
+  const handleCancelDoc = async (d: CommercialDocument) => {
+    if (d.status === 'iptal') return;
+    if (
+      !window.confirm(
+        `${d.docNo} nolu belgeyi İPTAL etmek istiyor musunuz?\nStok ve açık hesap cari bakiye hareketleri otomatik olarak geri alınacaktır.`
+      )
+    ) {
+      return;
+    }
+    const user = await requireUser();
+    if (!user) return;
+    setConvertingId(d.id);
+    const now = Date.now();
+    const batch = writeBatch(db);
+    try {
+      batch.update(doc(db, 'documents', d.id), {
+        status: 'iptal',
+        updatedAt: now,
+      });
+
+      // Stok hareketlerini ters kayıtla geri al
+      if (
+        d.docType === 'satis_fatura' ||
+        d.docType === 'alis_fatura' ||
+        d.docType === 'pos_satis' ||
+        d.docType === 'irsaliye'
+      ) {
+        const items: DocumentLineItem[] = JSON.parse(d.itemsJson || '[]');
+        for (const item of items) {
+          if (!item.productId) continue;
+          const prod = products.find((p) => p.id === item.productId);
+          if (prod && prod.itemType !== 'hizmet') {
+            const reverseDelta = d.docType === 'alis_fatura' ? -Number(item.qty) : Number(item.qty);
+            batch.update(doc(db, 'products', prod.id), {
+              stockQty: prod.stockQty + reverseDelta,
+              updatedAt: now,
+            });
+          }
+        }
+      }
+
+      // Açık hesap onaylı faturanın cari bakiyesini geri al
+      if (
+        (d.docType === 'satis_fatura' || d.docType === 'alis_fatura') &&
+        d.paymentMethod === 'acik_hesap' &&
+        d.status === 'onaylandi' &&
+        d.contactId
+      ) {
+        const contact = contacts.find((c) => c.id === d.contactId);
+        if (contact) {
+          const reverseBal = d.docType === 'satis_fatura' ? -d.grandTotal : d.grandTotal;
+          batch.update(doc(db, 'contacts', contact.id), {
+            balance: Number((contact.balance + reverseBal).toFixed(2)),
+            updatedAt: now,
+          });
+        }
+      }
+
+      await batch.commit();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `documents/${d.id}`);
     } finally {
       setConvertingId(null);
     }
@@ -376,6 +526,30 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                           <ArrowRightCircle size={12} /> Alış Faturasına Dönüştür
                         </button>
                       )}
+                      {d.docType === 'irsaliye' && d.status !== 'faturalandi' && d.status !== 'iptal' && (
+                        <button
+                          className="btn btn-emerald btn-sm"
+                          disabled={convertingId === d.id}
+                          onClick={() => handleConvert(d, 'satis_fatura')}
+                        >
+                          <ArrowRightCircle size={12} /> Faturala
+                        </button>
+                      )}
+                      {(d.docType === 'satis_fatura' || d.docType === 'alis_fatura') &&
+                        d.status === 'onaylandi' &&
+                        d.paymentMethod === 'acik_hesap' && (
+                          <button
+                            className="btn btn-emerald btn-sm"
+                            title="Evrak Kapat (Tahsilat / Ödeme)"
+                            onClick={() => {
+                              setSettleDoc(d);
+                              setSettleAccountId(financeAccounts[0]?.id || '');
+                            }}
+                          >
+                            <CheckCircle2 size={12} />{' '}
+                            {d.docType === 'satis_fatura' ? 'Tahsil Et' : 'Öde'}
+                          </button>
+                        )}
                       <button
                         className="btn btn-secondary btn-sm"
                         title="Yazdır / Önizle (F8)"
@@ -383,6 +557,16 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                       >
                         <Printer size={12} /> Önizle
                       </button>
+                      {d.status !== 'iptal' && (
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          title="Belgeyi İptal Et (Stok & Cari Geri Al)"
+                          disabled={convertingId === d.id}
+                          onClick={() => handleCancelDoc(d)}
+                        >
+                          <Ban size={12} />
+                        </button>
+                      )}
                       <button className="btn btn-danger btn-sm" onClick={() => handleDelete(d)}>
                         <Trash2 size={12} />
                       </button>
@@ -407,56 +591,137 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
         </div>
       </div>
 
-      {/* Yazdırılabilir A4 Fatura / Teklif Önizleme Modal */}
-      {previewDoc && (
-        <div className="modal-backdrop">
-          <div className="modal-card" style={{ maxWidth: 820 }}>
+      {/* Evrak Kapama (Hızlı Tahsilat / Ödeme) Modalı */}
+      {settleDoc && (
+        <div className="modal-backdrop" onClick={() => setSettleDoc(null)}>
+          <div className="modal-card" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>
-                {DOC_TYPE_LABELS[previewDoc.docType]} Önizleme · {previewDoc.docNo}
+                Evrak Kapama · {settleDoc.docNo}
               </h3>
-              <button type="button" className="erp-menu-toggle" onClick={() => setPreviewDoc(null)}>
+              <button type="button" className="erp-menu-toggle" onClick={() => setSettleDoc(null)}>
                 <X size={15} />
               </button>
             </div>
-            <div className="modal-body">
-              <div className="print-sheet">
-                <div className="print-head">
+            <form onSubmit={handleSettleDoc}>
+              <div className="modal-body">
+                <div style={{ marginBottom: 12, fontSize: 13 }}>
+                  <div><strong>Cari:</strong> {settleDoc.contactTitle}</div>
                   <div>
-                    <h2 style={{ margin: 0 }}>{DOC_TYPE_LABELS[previewDoc.docType].toUpperCase()}</h2>
-                    <div className="erp-toolbar-sub">
-                      Belge No: <strong>{previewDoc.docNo}</strong> · Depo:{' '}
-                      {previewDoc.warehouseCode}
-                    </div>
+                    <strong>Kapatılacak Tutar:</strong>{' '}
+                    <span style={{ color: 'var(--emerald-600)', fontWeight: 700 }}>
+                      {formatCurrency(settleDoc.grandTotal)}
+                    </span>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
+                </div>
+                <div className="field">
+                  <label>İşlem Yapılacak Kasa / Banka / POS Hesabı</label>
+                  <select
+                    className="select"
+                    value={settleAccountId}
+                    onChange={(e) => setSettleAccountId(e.target.value)}
+                    required
+                  >
+                    {financeAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.code} · {a.name} ({formatCurrency(a.balance, a.currency)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 10 }}>
+                  Onaylandığında belge <strong>odendi</strong> olarak işaretlenir, kasa/banka ve cari bakiye otomatik güncellenir.
+                </p>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setSettleDoc(null)}>
+                  Vazgeç
+                </button>
+                <button type="submit" className="btn btn-emerald" disabled={settling}>
+                  <CheckCircle2 size={14} />{' '}
+                  {settling
+                    ? 'İşleniyor...'
+                    : settleDoc.docType === 'satis_fatura'
+                    ? 'Tahsilatı Onayla & Kapat'
+                    : 'Ödemeyi Onayla & Kapat'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Yazdırılabilir A4 e-Fatura / e-Arşiv / Teklif Önizleme Modal */}
+      {previewDoc && (() => {
+        const previewItems: DocumentLineItem[] = JSON.parse(previewDoc.itemsJson || '[]');
+        const vatGroups: Record<number, { matrah: number; kdv: number }> = {};
+        for (const it of previewItems) {
+          const c = calcLine(it);
+          const r = Number(it.vatRate || 0);
+          if (!vatGroups[r]) vatGroups[r] = { matrah: 0, kdv: 0 };
+          vatGroups[r].matrah += c.net;
+          vatGroups[r].kdv += c.vat;
+        }
+        const previewContact = contacts.find((c) => c.id === previewDoc.contactId);
+        return (
+          <div className="modal-backdrop">
+            <div className="modal-card" style={{ maxWidth: 820 }}>
+              <div className="modal-header">
+                <h3>
+                  {DOC_TYPE_LABELS[previewDoc.docType]} Önizleme · {previewDoc.docNo}
+                </h3>
+                <button type="button" className="erp-menu-toggle" onClick={() => setPreviewDoc(null)}>
+                  <X size={15} />
+                </button>
+              </div>
+              <div className="modal-body">
+                <div className="print-sheet">
+                  <div className="print-head">
                     <div>
-                      Tarih: <strong>{previewDoc.docDate}</strong>
+                      <h2 style={{ margin: 0 }}>{DOC_TYPE_LABELS[previewDoc.docType].toUpperCase()}</h2>
+                      <div className="erp-toolbar-sub">
+                        Belge No: <strong>{previewDoc.docNo}</strong> · Depo:{' '}
+                        {previewDoc.warehouseCode}
+                      </div>
+                      {(previewDoc.docType === 'satis_fatura' || previewDoc.docType === 'alis_fatura') && (
+                        <div style={{ fontSize: 11, color: '#475569', marginTop: 4, fontFamily: 'monospace' }}>
+                          GİB e-Belge Senaryo: TICARIFATURA · ETTN: {buildEttn(previewDoc.docNo, previewDoc.createdAt)}
+                        </div>
+                      )}
                     </div>
-                    {previewDoc.dueDate && <div>Vade: {previewDoc.dueDate}</div>}
-                    <div>Ödeme: {previewDoc.paymentMethod.replace('_', ' ')}</div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div>
+                        Tarih: <strong>{previewDoc.docDate}</strong>
+                      </div>
+                      {previewDoc.dueDate && <div>Vade: {previewDoc.dueDate}</div>}
+                      <div>Ödeme: {previewDoc.paymentMethod.replace('_', ' ')}</div>
+                    </div>
                   </div>
-                </div>
 
-                <div style={{ marginBottom: 14 }}>
-                  <strong>Sayın:</strong> {previewDoc.contactTitle}
-                </div>
+                  <div style={{ marginBottom: 14, fontSize: 13 }}>
+                    <strong>Sayın:</strong> {previewDoc.contactTitle}
+                    {previewContact?.taxNumber && (
+                      <div style={{ fontSize: 12, color: '#475569' }}>
+                        VD / VKN: {previewContact.taxOffice || '-'} / {previewContact.taxNumber}
+                        {previewContact.address ? ` · ${previewContact.address}` : ''}
+                      </div>
+                    )}
+                  </div>
 
-                <table className="erp-table">
-                  <thead>
-                    <tr>
-                      <th>Kod</th>
-                      <th>Mal / Hizmet Açıklaması</th>
-                      <th className="num">Miktar</th>
-                      <th className="num">Birim Fiyat</th>
-                      <th className="num">İsk.%</th>
-                      <th className="num">KDV%</th>
-                      <th className="num">Satır Toplamı</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(JSON.parse(previewDoc.itemsJson || '[]') as DocumentLineItem[]).map(
-                      (item, idx) => (
+                  <table className="erp-table">
+                    <thead>
+                      <tr>
+                        <th>Kod</th>
+                        <th>Mal / Hizmet Açıklaması</th>
+                        <th className="num">Miktar</th>
+                        <th className="num">Birim Fiyat</th>
+                        <th className="num">İsk.%</th>
+                        <th className="num">KDV%</th>
+                        <th className="num">Satır Toplamı</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewItems.map((item, idx) => (
                         <tr key={idx}>
                           <td className="code-cell">{item.code}</td>
                           <td>{item.name}</td>
@@ -468,67 +733,79 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                           <td className="num">%{item.vatRate}</td>
                           <td className="num">{formatCurrency(item.lineTotal)}</td>
                         </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
+                      ))}
+                    </tbody>
+                  </table>
 
-                <div
-                  style={{
-                    marginTop: 16,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <div style={{ maxWidth: 420, fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {previewDoc.notes && (
-                      <>
-                        <strong>Notlar:</strong> {previewDoc.notes}
-                      </>
-                    )}
-                  </div>
-                  <div style={{ minWidth: 240 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                      <span>Ara Toplam:</span>
-                      <span className="input-mono">{formatCurrency(previewDoc.subTotal)}</span>
+                  <div
+                    style={{
+                      marginTop: 16,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: 16,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ maxWidth: 420, fontSize: 12, color: 'var(--text-secondary)' }}>
+                      {Object.keys(vatGroups).length > 0 && (
+                        <div style={{ marginBottom: 8 }}>
+                          <strong>KDV Matrah Dağılımı:</strong>
+                          {Object.entries(vatGroups).map(([rate, v]) => (
+                            <div key={rate} style={{ fontFamily: 'monospace' }}>
+                              %{rate} Matrah: {formatCurrency(v.matrah)} → KDV: {formatCurrency(v.kdv)}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {previewDoc.notes && (
+                        <>
+                          <strong>Notlar:</strong> {previewDoc.notes}
+                        </>
+                      )}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                      <span>İskonto Toplamı:</span>
-                      <span className="input-mono">{formatCurrency(previewDoc.discountTotal)}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                      <span>Hesaplanan KDV:</span>
-                      <span className="input-mono">{formatCurrency(previewDoc.vatTotal)}</span>
-                    </div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        padding: '7px 0',
-                        borderTop: '2px solid var(--border-strong)',
-                        fontWeight: 700,
-                        fontSize: 15,
-                      }}
-                    >
-                      <span>Genel Toplam:</span>
-                      <span className="input-mono">{formatCurrency(previewDoc.grandTotal)}</span>
+                    <div style={{ minWidth: 240 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
+                        <span>Ara Toplam:</span>
+                        <span className="input-mono">{formatCurrency(previewDoc.subTotal)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
+                        <span>İskonto Toplamı:</span>
+                        <span className="input-mono">{formatCurrency(previewDoc.discountTotal)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
+                        <span>Hesaplanan KDV:</span>
+                        <span className="input-mono">{formatCurrency(previewDoc.vatTotal)}</span>
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          padding: '7px 0',
+                          borderTop: '2px solid var(--border-strong)',
+                          fontWeight: 700,
+                          fontSize: 15,
+                        }}
+                      >
+                        <span>Genel Toplam:</span>
+                        <span className="input-mono">{formatCurrency(previewDoc.grandTotal)}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={() => window.print()}>
-                <Printer size={14} /> Yazdır / PDF Kaydet
-              </button>
-              <button className="btn btn-primary" onClick={() => setPreviewDoc(null)}>
-                Kapat
-              </button>
+              <div className="modal-footer">
+                <button className="btn btn-secondary" onClick={() => window.print()}>
+                  <Printer size={14} /> Yazdır / PDF Kaydet
+                </button>
+                <button className="btn btn-primary" onClick={() => setPreviewDoc(null)}>
+                  Kapat
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };
@@ -659,6 +936,15 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
     { subTotal: 0, discountTotal: 0, vatTotal: 0, grandTotal: 0 }
   );
 
+  const selectedContactObj = contacts.find((c) => c.id === contactId);
+  const projectedBalance = (selectedContactObj?.balance || 0) + totals.grandTotal;
+  const riskExceeded =
+    Boolean(selectedContactObj) &&
+    docType === 'satis_fatura' &&
+    paymentMethod === 'acik_hesap' &&
+    (selectedContactObj?.riskLimit || 0) > 0 &&
+    projectedBalance > (selectedContactObj?.riskLimit || 0);
+
   const handleSaveDocument = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const validLines = lines.filter((l) => l.name.trim() && l.qty > 0);
@@ -669,6 +955,17 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
 
     const selectedContact = contacts.find((c) => c.id === contactId);
     const contactTitle = (selectedContact?.title || customContactTitle || 'Genel Cari').trim();
+
+    if (riskExceeded && selectedContact) {
+      const ok = window.confirm(
+        `RİSK LİMİTİ AŞIMI!\n${selectedContact.title} carisinin risk limiti ${formatCurrency(
+          selectedContact.riskLimit
+        )}.\nBu fatura sonrası bakiye ${formatCurrency(
+          projectedBalance
+        )} olacak.\nYine de kaydetmek istiyor musunuz?`
+      );
+      if (!ok) return;
+    }
 
     const user = await requireUser();
     if (!user) return;
@@ -787,6 +1084,18 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
 
   return (
     <form onSubmit={handleSaveDocument}>
+      {riskExceeded && selectedContactObj && (
+        <div className="erp-alert erp-alert-error" role="alert" style={{ marginBottom: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <AlertTriangle size={16} />
+            <span>
+              <strong>Cari Risk Limiti Aşılıyor!</strong> {selectedContactObj.title} — Limit:{' '}
+              {formatCurrency(selectedContactObj.riskLimit)} · Fatura Sonrası Bakiye:{' '}
+              <strong>{formatCurrency(projectedBalance)}</strong>
+            </span>
+          </div>
+        </div>
+      )}
       <div className="erp-toolbar">
         <div className="erp-toolbar-title">
           <span className="erp-screen-code">FAT201</span>

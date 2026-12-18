@@ -189,7 +189,8 @@ export type ScreenKey =
   | 'FINANCE'
   | 'CHECKS'
   | 'OPERATIONS'
-  | 'HR_BRANCHES';
+  | 'HR_BRANCHES'
+  | 'REPORTS';
 
 export interface WorkspaceTab {
   id: string;
@@ -214,14 +215,15 @@ export interface ScreenDefinition {
 
 export const SCREEN_CATALOG: ScreenDefinition[] = [
   { screenKey: 'DASHBOARD', code: 'GNL100', title: 'Yönetim Özeti & Raporlar', group: 'Genel', keywords: 'dashboard özet rapor mutabakat analiz' },
+  { screenKey: 'REPORTS', code: 'RPR100', title: 'Mali Tablolar, KDV & Mizan', group: 'Genel', keywords: 'rapor kdv mizan gelir tablosu kar zarar yaşlandırma babs mutabakat muhasebe rpr' },
   { screenKey: 'CONTACTS', code: 'SCF100', title: 'Cari Hesap Kartları', group: 'Ticari', keywords: 'cari müşteri tedarikçi bakiye ekstre tahsilat scf' },
-  { screenKey: 'PRODUCTS', code: 'STK100', title: 'Stok & Depo Kartları', group: 'Ticari', keywords: 'stok ürün barkod depo envanter fiyat stk' },
-  { screenKey: 'INVOICES', code: 'FAT100', title: 'Faturalar & İrsaliyeler', group: 'Ticari', keywords: 'fatura satış alış irsaliye efatura fat' },
+  { screenKey: 'PRODUCTS', code: 'STK100', title: 'Stok & Depo Kartları', group: 'Ticari', keywords: 'stok ürün barkod depo envanter fiyat karteks transfer stk' },
+  { screenKey: 'INVOICES', code: 'FAT100', title: 'Faturalar & İrsaliyeler', group: 'Ticari', keywords: 'fatura satış alış irsaliye efatura earşiv fat' },
   { screenKey: 'DOC_EDITOR', code: 'FAT201', title: 'Yeni Satış Faturası', group: 'Ticari', keywords: 'yeni satış faturası kes fat201', defaultDocType: 'satis_fatura' },
   { screenKey: 'DOC_EDITOR', code: 'FAT202', title: 'Yeni Alış Faturası', group: 'Ticari', keywords: 'yeni alış faturası giriş fat202', defaultDocType: 'alis_fatura' },
   { screenKey: 'ORDERS_QUOTES', code: 'SIP100', title: 'Teklif & Sipariş Yönetimi', group: 'Ticari', keywords: 'teklif sipariş alınan verilen dönüştür sip' },
   { screenKey: 'POS', code: 'POS100', title: 'Hızlı Satış (Perakende POS)', group: 'Perakende', keywords: 'pos hızlı satış barkod kasa perakende market' },
-  { screenKey: 'FINANCE', code: 'KSA100', title: 'Kasa, Banka & Masraf', group: 'Finans', keywords: 'kasa banka tahsilat tediye masraf iban finans' },
+  { screenKey: 'FINANCE', code: 'KSA100', title: 'Kasa, Banka, Virman & Masraf', group: 'Finans', keywords: 'kasa banka virman transfer döviz tahsilat tediye masraf iban finans' },
   { screenKey: 'CHECKS', code: 'CEK100', title: 'Çek / Senet & Vade Takibi', group: 'Finans', keywords: 'çek senet vade portföy ciro tahsil' },
   { screenKey: 'OPERATIONS', code: 'SRV100', title: 'Teknik Servis & Üretim (BOM)', group: 'Operasyon', keywords: 'teknik servis iş emri arıza üretim reçete bom imalat' },
   { screenKey: 'HR_BRANCHES', code: 'IKP100', title: 'Personel, İK & Şube/Depo', group: 'Kurumsal', keywords: 'personel maaş ik şube depo mağaza organizasyon' },
