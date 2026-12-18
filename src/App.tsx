@@ -75,7 +75,15 @@ const INITIAL_TAB: WorkspaceTab = {
 };
 
 export const App: React.FC = () => {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('few1n-erp-theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // ignore storage restrictions
+    }
+    return 'light';
+  });
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authBanner, setAuthBanner] = useState<{
@@ -114,6 +122,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('few1n-erp-theme', theme);
+    } catch {
+      // ignore storage restrictions
+    }
   }, [theme]);
 
   // Mobil / masaüstü kırılım noktası takibi

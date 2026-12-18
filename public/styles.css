@@ -1,92 +1,102 @@
 :root,
 [data-theme="light"] {
-  --bg-canvas: hsl(214, 32%, 97%);
+  --bg-canvas: #f4f6fa;
+  --bg-canvas-grad: radial-gradient(1100px 420px at 12% -8%, rgba(37, 99, 235, 0.065), transparent 60%),
+    radial-gradient(800px 360px at 88% -10%, rgba(16, 185, 129, 0.045), transparent 55%),
+    #f4f6fa;
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-subtle: hsl(214, 32%, 98.4%);
-  --bg-muted: hsl(214, 25%, 94%);
-  --bg-hover: hsl(214, 35%, 96%);
-  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-subtle: #f8fafc;
+  --bg-muted: #eef2f7;
+  --bg-hover: #f1f5fb;
+  --bg-glass: rgba(255, 255, 255, 0.84);
 
-  --border-subtle: hsl(214, 26%, 91%);
-  --border-light: hsl(214, 24%, 88%);
-  --border-strong: hsl(214, 20%, 80%);
+  --border-subtle: rgba(15, 23, 42, 0.075);
+  --border-light: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.2);
 
-  --text-primary: hsl(220, 38%, 12%);
-  --text-secondary: hsl(218, 19%, 35%);
-  --text-muted: hsl(216, 15%, 52%);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
-  --brand-blue: hsl(217, 89%, 51%);
-  --brand-blue-hover: hsl(217, 91%, 44%);
-  --brand-blue-soft: hsl(216, 100%, 96%);
-  --brand-blue-ring: rgba(21, 101, 239, 0.16);
+  --brand-blue: #2563eb;
+  --brand-blue-hover: #1d4ed8;
+  --brand-blue-soft: rgba(37, 99, 235, 0.09);
+  --brand-blue-ring: rgba(37, 99, 235, 0.16);
 
-  --brand-amber: hsl(28, 92%, 50%);
-  --brand-amber-hover: hsl(28, 94%, 44%);
-  --brand-amber-soft: hsl(34, 100%, 95%);
+  --brand-amber: #ea580c;
+  --brand-amber-hover: #c2410c;
+  --brand-amber-soft: rgba(234, 88, 12, 0.1);
 
-  --emerald-600: hsl(156, 72%, 31%);
-  --emerald-bg: hsl(152, 68%, 94%);
-  --crimson-600: hsl(352, 76%, 48%);
-  --crimson-bg: hsl(352, 88%, 95%);
-  --amber-700: hsl(32, 92%, 37%);
-  --amber-bg: hsl(38, 96%, 93%);
+  --emerald-600: #059669;
+  --emerald-bg: rgba(5, 150, 105, 0.11);
+  --crimson-600: #dc2626;
+  --rose-600: #dc2626;
+  --crimson-bg: rgba(220, 38, 38, 0.1);
+  --amber-600: #d97706;
+  --amber-700: #b45309;
+  --amber-bg: rgba(217, 119, 6, 0.12);
 
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.035);
+  --shadow-md: 0 10px 26px -4px rgba(15, 23, 42, 0.09), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 28px 70px -8px rgba(15, 23, 42, 0.24), 0 8px 20px -4px rgba(15, 23, 42, 0.1);
 
-  --pos-summary-bg: hsl(220, 39%, 13%);
+  --pos-summary-bg: linear-gradient(155deg, #0f172a, #1e293b);
   --pos-summary-text: #f8fafc;
 }
 
 [data-theme="dark"] {
-  --bg-canvas: hsl(220, 26%, 9%);
-  --bg-surface: hsl(220, 24%, 12.5%);
-  --bg-elevated: hsl(220, 23%, 15%);
-  --bg-subtle: hsl(220, 24%, 14%);
-  --bg-muted: hsl(220, 20%, 18%);
-  --bg-hover: hsl(220, 22%, 17%);
-  --bg-glass: rgba(20, 25, 35, 0.86);
+  --bg-canvas: #0b101b;
+  --bg-canvas-grad: radial-gradient(1000px 420px at 14% -8%, rgba(59, 130, 246, 0.12), transparent 60%),
+    radial-gradient(800px 360px at 88% -10%, rgba(16, 185, 129, 0.07), transparent 55%),
+    #0b101b;
+  --bg-surface: #111827;
+  --bg-elevated: #172033;
+  --bg-subtle: #141c2c;
+  --bg-muted: #1e293b;
+  --bg-hover: #1a2438;
+  --bg-glass: rgba(17, 24, 39, 0.82);
 
-  --border-subtle: hsl(220, 18%, 19%);
-  --border-light: hsl(220, 18%, 21%);
-  --border-strong: hsl(220, 16%, 28%);
+  --border-subtle: rgba(148, 163, 184, 0.11);
+  --border-light: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
 
-  --text-primary: hsl(214, 32%, 95%);
-  --text-secondary: hsl(215, 18%, 72%);
-  --text-muted: hsl(215, 14%, 54%);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  --brand-blue: hsl(213, 92%, 58%);
-  --brand-blue-hover: hsl(213, 92%, 64%);
-  --brand-blue-soft: rgba(56, 139, 253, 0.15);
-  --brand-blue-ring: rgba(56, 139, 253, 0.26);
+  --brand-blue: #3b82f6;
+  --brand-blue-hover: #60a5fa;
+  --brand-blue-soft: rgba(59, 130, 246, 0.16);
+  --brand-blue-ring: rgba(59, 130, 246, 0.28);
 
-  --brand-amber: hsl(30, 94%, 54%);
-  --brand-amber-hover: hsl(30, 94%, 60%);
-  --brand-amber-soft: rgba(245, 138, 31, 0.16);
+  --brand-amber: #f97316;
+  --brand-amber-hover: #fb923c;
+  --brand-amber-soft: rgba(249, 115, 22, 0.16);
 
-  --emerald-600: hsl(154, 68%, 54%);
-  --emerald-bg: rgba(34, 197, 118, 0.15);
-  --crimson-600: hsl(352, 86%, 64%);
-  --crimson-bg: rgba(244, 63, 94, 0.16);
-  --amber-700: hsl(38, 94%, 62%);
-  --amber-bg: rgba(245, 158, 11, 0.16);
+  --emerald-600: #34d399;
+  --emerald-bg: rgba(52, 211, 153, 0.14);
+  --crimson-600: #fb7185;
+  --rose-600: #fb7185;
+  --crimson-bg: rgba(251, 113, 133, 0.15);
+  --amber-600: #fbbf24;
+  --amber-700: #fbbf24;
+  --amber-bg: rgba(251, 191, 36, 0.15);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-  --shadow-modal: 0 28px 68px rgba(0, 0, 0, 0.62);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.44);
+  --shadow-modal: 0 32px 72px rgba(0, 0, 0, 0.68);
 
-  --pos-summary-bg: hsl(220, 28%, 16%);
+  --pos-summary-bg: linear-gradient(155deg, #172033, #0f172a);
   --pos-summary-text: #f8fafc;
 }
 
 :root {
   --radius-xs: 6px;
-  --radius-sm: 9px;
-  --radius-md: 13px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 18px;
   --radius-pill: 999px;
 
@@ -99,6 +109,26 @@
   box-sizing: border-box;
 }
 
+/* İnce Modern Kaydırma Çubukları */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -109,7 +139,8 @@ html, body {
   color: var(--text-primary);
   background: var(--bg-canvas);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
@@ -1311,6 +1342,148 @@ html, body {
   margin-bottom: 18px;
 }
 
+/* ============ Premium SaaS UI Polish Layer ============ */
+.erp-workspace {
+  background: var(--bg-canvas-grad);
+}
+
+.erp-nav-btn {
+  position: relative;
+}
+.erp-nav-btn.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand-blue);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--brand-blue), var(--brand-blue-hover));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 3px rgba(37, 99, 235, 0.28);
+}
+.btn-amber {
+  background: linear-gradient(180deg, var(--brand-amber), var(--brand-amber-hover));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(234, 88, 12, 0.28);
+}
+.btn-emerald {
+  background: linear-gradient(180deg, #10b981, #059669);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 3px rgba(5, 150, 105, 0.26);
+}
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand-blue), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.kpi-card:hover::after {
+  opacity: 0.7;
+}
+.kpi-icon-well {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+
+.erp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.badge-green {
+  background: var(--emerald-bg);
+  color: var(--emerald-600);
+}
+
+/* Executive Hero Banner (Dashboard) */
+.erp-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #1d4ed8 125%);
+  color: #f8fafc;
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.erp-hero::before {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.erp-hero-title {
+  position: relative;
+  z-index: 1;
+}
+.erp-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+.erp-hero-title h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+.erp-hero-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(241, 245, 249, 0.78);
+}
+.erp-hero-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.erp-hero .btn-secondary {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+}
+.erp-hero .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 @media (max-width: 980px) {
   .split-2, .pos-layout {
     grid-template-columns: 1fr;
@@ -1399,6 +1572,10 @@ html, body {
   .erp-toolbar-actions { width: 100%; }
   .erp-toolbar-actions > .btn,
   .erp-toolbar-actions > * { flex: 1 1 auto; }
+  .erp-hero { padding: 16px; border-radius: var(--radius-md); }
+  .erp-hero-title h2 { font-size: 18px; }
+  .erp-hero-actions { width: 100%; }
+  .erp-hero-actions > .btn { flex: 1 1 auto; }
   .btn { min-height: 40px; }
 
   .filter-bar { padding: 10px 12px; }

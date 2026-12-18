@@ -174,19 +174,32 @@ export const DashboardModule: React.FC<DashboardProps> = ({
   const isEmptyWorkspace =
     contacts.length === 0 && products.length === 0 && documents.length === 0;
 
+  const todayLabel = new Intl.DateTimeFormat('tr-TR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    weekday: 'long',
+  }).format(new Date());
+
   return (
     <div>
-      <div className="erp-toolbar">
-        <div className="erp-toolbar-title">
-          <span className="erp-screen-code">GNL100</span>
-          <div>
-            <h2>Finansal &amp; Operasyonel Yönetim Özeti</h2>
-            <span className="erp-toolbar-sub">
-              Gerçek zamanlı ciro, nakit varlıklar, cari risk dengesi ve depo durumu
+      <div className="erp-hero">
+        <div className="erp-hero-title">
+          <div className="erp-hero-eyebrow">
+            <span className="erp-screen-code" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.2)' }}>
+              GNL100
             </span>
+            <span>{todayLabel}</span>
+            <span>· {activeBranch === 'ALL' ? 'Tüm Şube & Depolar' : `Şube: ${activeBranch}`}</span>
+          </div>
+          <h2>
+            {user?.displayName ? `Hoş geldiniz, ${user.displayName.split(' ')[0]}` : 'Finansal & Operasyonel Yönetim Özeti'}
+          </h2>
+          <div className="erp-hero-sub">
+            Gerçek zamanlı ciro, nakit varlıklar, cari risk dengesi ve depo durumu tek ekranda
           </div>
         </div>
-        <div className="erp-toolbar-actions">
+        <div className="erp-hero-actions">
           <button
             id="btn-quick-pos"
             className="btn btn-amber"
@@ -201,6 +214,13 @@ export const DashboardModule: React.FC<DashboardProps> = ({
           >
             <FilePlus2 size={15} /> Yeni Satış Faturası
           </button>
+          <button
+            id="btn-quick-reports"
+            className="btn btn-secondary"
+            onClick={() => onOpenScreen('REPORTS')}
+          >
+            <TrendingUp size={15} /> Mali Tablolar &amp; KDV
+          </button>
           {user && (
             <button
               id="btn-exec-report"
@@ -209,7 +229,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
               disabled={reportLoading}
             >
               <FileCheck2 size={15} />
-              {reportLoading ? 'Hesaplanıyor...' : 'Mali Mutabakat Raporu'}
+              {reportLoading ? 'Hesaplanıyor...' : 'Mutabakat'}
             </button>
           )}
           <button
@@ -219,7 +239,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
             disabled={seeding}
           >
             <Database size={15} />
-            {seeding ? 'Yükleniyor...' : 'Örnek Veri Yükle'}
+            {seeding ? 'Yükleniyor...' : 'Örnek Veri'}
           </button>
         </div>
       </div>
