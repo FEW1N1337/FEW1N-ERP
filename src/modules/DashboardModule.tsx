@@ -26,6 +26,8 @@ import {
   Product,
   ScreenKey,
   formatCurrency,
+  labelDocStatus,
+  labelDocType,
 } from '../types';
 
 interface DashboardProps {
@@ -561,7 +563,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                 {filteredDocs.slice(0, 7).map((d) => (
                   <tr key={d.id}>
                     <td className="code-cell">{d.docNo}</td>
-                    <td>{d.docType.replace('_', ' ').toUpperCase()}</td>
+                    <td>{labelDocType(d.docType)}</td>
                     <td>
                       <strong>{d.contactTitle}</strong>
                     </td>
@@ -579,7 +581,7 @@ export const DashboardModule: React.FC<DashboardProps> = ({
                             : 'badge-amber'
                         }`}
                       >
-                        {d.status}
+                        {labelDocStatus(d.status)}
                       </span>
                     </td>
                   </tr>

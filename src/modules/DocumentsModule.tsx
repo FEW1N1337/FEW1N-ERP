@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { OperationType, db, handleFirestoreError } from '../firebase';
+import { useToast } from '../Toast';
 import {
   Branch,
   CommercialDocument,
@@ -25,6 +26,8 @@ import {
   addDaysISO,
   exportRowsToCsv,
   formatCurrency,
+  labelDocStatus,
+  labelPaymentMethod,
   todayISO,
 } from '../types';
 
@@ -84,6 +87,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
   requireUser,
   onOpenNewDocTab,
 }) => {
+  const { notify } = useToast();
   const [search, setSearch] = useState('');
   const [docTypeFilter, setDocTypeFilter] = useState<string>('ALL');
   const [previewDoc, setPreviewDoc] = useState<CommercialDocument | null>(null);
@@ -260,6 +264,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
 
       await batch.commit();
       setSettleDoc(null);
+      notify('Evrak kapatıldı; kasa/banka ve cari bakiye güncellendi.');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'documents');
     } finally {
@@ -326,6 +331,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
       }
 
       await batch.commit();
+      notify(`${d.docNo} iptal edildi; stok ve bakiye geri alındı.`, 'info');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `documents/${d.id}`);
     } finally {
@@ -479,7 +485,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                     <strong>{d.contactTitle}</strong>
                   </td>
                   <td>{d.warehouseCode}</td>
-                  <td>{d.paymentMethod.replace('_', ' ')}</td>
+                  <td>{labelPaymentMethod(d.paymentMethod)}</td>
                   <td className="num">{formatCurrency(d.vatTotal)}</td>
                   <td className="num" style={{ fontWeight: 700 }}>
                     {formatCurrency(d.grandTotal)}
@@ -494,7 +500,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                           : 'badge-amber'
                       }`}
                     >
-                      {d.status}
+                      {labelDocStatus(d.status)}
                     </span>
                   </td>
                   <td>
@@ -694,7 +700,7 @@ export const DocumentsListModule: React.FC<DocumentListProps> = ({
                         Tarih: <strong>{previewDoc.docDate}</strong>
                       </div>
                       {previewDoc.dueDate && <div>Vade: {previewDoc.dueDate}</div>}
-                      <div>Ödeme: {previewDoc.paymentMethod.replace('_', ' ')}</div>
+                      <div>Ödeme: {labelPaymentMethod(previewDoc.paymentMethod)}</div>
                     </div>
                   </div>
 
@@ -829,6 +835,7 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
   requireUser,
   onSaved,
 }) => {
+  const { notify } = useToast();
   const [docType, setDocType] = useState<DocType>(initialDocType);
   const [docNo, setDocNo] = useState(() => {
     const pfx =
@@ -949,7 +956,7 @@ export const DocumentEditorModule: React.FC<DocumentEditorProps> = ({
     e?.preventDefault();
     const validLines = lines.filter((l) => l.name.trim() && l.qty > 0);
     if (validLines.length === 0) {
-      alert('Lütfen en az bir geçerli stok/hizmet satırı girin.');
+      notify('Lütfen en az bir geçerli stok veya hizmet satırı girin.', 'error');
       return;
     }
 

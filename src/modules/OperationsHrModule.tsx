@@ -29,6 +29,7 @@ import {
   Product,
   addDaysISO,
   formatCurrency,
+  labelOpKind,
   todayISO,
 } from '../types';
 
@@ -325,7 +326,7 @@ export const OperationsModule: React.FC<OperationsProps> = ({
                         op.opKind === 'teknik_servis' ? 'badge-blue' : 'badge-amber'
                       }`}
                     >
-                      {op.opKind.replace('_', ' ')}
+                      {labelOpKind(op.opKind)}
                     </span>
                   </td>
                   <td>

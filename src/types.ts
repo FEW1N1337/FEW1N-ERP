@@ -269,3 +269,76 @@ export function exportRowsToCsv(filename: string, headers: string[], rows: (stri
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+/* ============ İnsan Okunur Türkçe Etiket Yardımcıları ============ */
+const DOC_TYPE_TR: Record<string, string> = {
+  teklif: 'Teklif',
+  alinan_siparis: 'Müşteri Siparişi',
+  verilen_siparis: 'Tedarikçi Siparişi',
+  satis_fatura: 'Satış Faturası',
+  alis_fatura: 'Alış Faturası',
+  pos_satis: 'POS Satış',
+  irsaliye: 'Sevk İrsaliyesi',
+};
+
+const DOC_STATUS_TR: Record<string, string> = {
+  bekliyor: 'Bekliyor',
+  onaylandi: 'Onaylandı',
+  faturalandi: 'Faturalandı',
+  odendi: 'Ödendi',
+  iptal: 'İptal',
+};
+
+const PAYMENT_METHOD_TR: Record<string, string> = {
+  acik_hesap: 'Açık Hesap',
+  nakit: 'Nakit',
+  kredi_karti: 'Kredi Kartı',
+  havale_eft: 'Havale / EFT',
+};
+
+const ITEM_TYPE_TR: Record<string, string> = {
+  ticari_mal: 'Ticari Mal',
+  hammadde: 'Hammadde',
+  mamul: 'Mamul',
+  hizmet: 'Hizmet',
+};
+
+const ACCOUNT_TYPE_TR: Record<string, string> = {
+  kasa: 'Kasa',
+  banka: 'Banka',
+  pos_hesabi: 'POS Hesabı',
+};
+
+const TX_TYPE_TR: Record<string, string> = {
+  tahsilat: 'Tahsilat',
+  tediye: 'Ödeme',
+  alinan_cek: 'Alınan Çek',
+  verilen_cek: 'Verilen Çek',
+  senet: 'Senet',
+  masraf: 'Masraf',
+};
+
+const TX_STATUS_TR: Record<string, string> = {
+  tamamlandi: 'Tamamlandı',
+  portfoyde: 'Portföyde',
+  tahsil_edildi: 'Tahsil Edildi',
+  odendi: 'Ödendi',
+  cirolandi: 'Cirolandı',
+  karsiliksiz: 'Karşılıksız',
+};
+
+const OP_KIND_TR: Record<string, string> = {
+  teknik_servis: 'Teknik Servis',
+  uretim_recetesi: 'Üretim Reçetesi',
+  uretim_emri: 'Üretim Emri',
+};
+
+export const labelDocType = (v: string): string => DOC_TYPE_TR[v] || v;
+export const labelDocStatus = (v: string): string => DOC_STATUS_TR[v] || v;
+export const labelPaymentMethod = (v: string): string => PAYMENT_METHOD_TR[v] || v;
+export const labelItemType = (v: string): string => ITEM_TYPE_TR[v] || v;
+export const labelAccountType = (v: string): string => ACCOUNT_TYPE_TR[v] || v;
+export const labelTxType = (v: string): string => TX_TYPE_TR[v] || v;
+export const labelTxStatus = (v: string): string => TX_STATUS_TR[v] || v;
+export const labelOpKind = (v: string): string => OP_KIND_TR[v] || v;
+

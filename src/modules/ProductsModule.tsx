@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { OperationType, db, handleFirestoreError } from '../firebase';
+import { useToast } from '../Toast';
 import {
   Branch,
   CommercialDocument,
@@ -22,6 +23,8 @@ import {
   Product,
   exportRowsToCsv,
   formatCurrency,
+  labelDocType,
+  labelItemType,
   todayISO,
 } from '../types';
 
@@ -55,6 +58,7 @@ export const ProductsModule: React.FC<ProductsProps> = ({
   activeBranch,
   requireUser,
 }) => {
+  const { notify } = useToast();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | Product['itemType']>('ALL');
   const [onlyCritical, setOnlyCritical] = useState(false);
@@ -114,6 +118,7 @@ export const ProductsModule: React.FC<ProductsProps> = ({
       }
       await batch.commit();
       setBulkPriceOpen(false);
+      notify(`${targets.length} ürün fiyatı güncellendi.`);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'products');
     } finally {
@@ -171,6 +176,7 @@ export const ProductsModule: React.FC<ProductsProps> = ({
       });
       await batch.commit();
       setTransferProduct(null);
+      notify('Depo nakil fişi oluşturuldu ve ürün taşındı.');
       setTransferNote('');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'products');
@@ -444,7 +450,7 @@ export const ProductsModule: React.FC<ProductsProps> = ({
                     </td>
                     <td>
                       <span className="badge badge-neutral" style={{ marginRight: 4 }}>
-                        {p.itemType.replace('_', ' ')}
+                        {labelItemType(p.itemType)}
                       </span>
                       {p.category}
                     </td>
@@ -852,7 +858,7 @@ export const ProductsModule: React.FC<ProductsProps> = ({
                         <tr key={`${m.docNo}-${idx}`}>
                           <td>{m.date}</td>
                           <td className="code-cell">{m.docNo}</td>
-                          <td><span className="badge badge-neutral">{m.docType.replace('_', ' ')}</span></td>
+                          <td><span className="badge badge-neutral">{labelDocType(m.docType)}</span></td>
                           <td>{m.contact}</td>
                           <td className="num" style={{ color: 'var(--emerald-600)', fontWeight: 600 }}>
                             {m.inQty > 0 ? `+${m.inQty}` : '-'}

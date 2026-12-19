@@ -9,6 +9,7 @@ import {
 } from 'firebase/firestore';
 import { ArrowLeftRight, CheckCircle2, Landmark, Plus, Printer, Receipt, Trash2, X } from 'lucide-react';
 import { OperationType, db, handleFirestoreError } from '../firebase';
+import { useToast } from '../Toast';
 import {
   Branch,
   Contact,
@@ -17,6 +18,9 @@ import {
   FinanceTransaction,
   addDaysISO,
   formatCurrency,
+  labelAccountType,
+  labelTxStatus,
+  labelTxType,
   todayISO,
 } from '../types';
 
@@ -39,6 +43,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
   activeBranch,
   requireUser,
 }) => {
+  const { notify } = useToast();
   const [accountModal, setAccountModal] = useState(false);
   const [accForm, setAccForm] = useState({
     code: '100.02',
@@ -86,7 +91,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
     const toAcc = financeAccounts.find((a) => a.id === virmanForm.toAccountId);
     const amt = Number(virmanForm.amount || 0);
     if (!fromAcc || !toAcc || fromAcc.id === toAcc.id || amt <= 0) {
-      alert('Lütfen farklı iki hesap ve 0\'dan büyük bir tutar seçin.');
+      notify('Lütfen farklı iki hesap ve 0\'dan büyük bir tutar seçin.', 'error');
       return;
     }
     const user = await requireUser();
@@ -145,6 +150,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
       });
       await batch.commit();
       setVirmanModal(false);
+      notify('Virman transferi tamamlandı.');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'financeTransactions');
     }
@@ -420,7 +426,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
               >
                 <div className="kpi-label">
                   <span>
-                    {acc.code} · {acc.accountType.replace('_', ' ').toUpperCase()}
+                    {acc.code} · {labelAccountType(acc.accountType)}
                   </span>
                   <span>{acc.branchCode}</span>
                 </div>
@@ -489,7 +495,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
                         tx.direction === 'giris' ? 'badge-emerald' : 'badge-crimson'
                       }`}
                     >
-                      {tx.txType.replace('_', ' ').toUpperCase()}
+                      {labelTxType(tx.txType)}
                     </span>
                   </td>
                   <td>{tx.txDate}</td>
@@ -533,7 +539,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
                           : 'badge-amber'
                       }`}
                     >
-                      {tx.status.replace('_', ' ')}
+                      {labelTxStatus(tx.status)}
                     </span>
                   </td>
                   <td>
@@ -1010,7 +1016,7 @@ export const FinanceChecksModule: React.FC<FinanceProps> = ({
                         <tr key={t.id}>
                           <td>{t.txDate}</td>
                           <td className="code-cell">{t.voucherNo}</td>
-                          <td><span className="badge badge-neutral">{t.txType}</span></td>
+                          <td><span className="badge badge-neutral">{labelTxType(t.txType)}</span></td>
                           <td>{t.contactTitle || t.description || '-'}</td>
                           <td className="num" style={{ color: 'var(--emerald-600)', fontWeight: 600 }}>
                             {t.direction === 'giris' ? formatCurrency(t.amount, t.currency) : '-'}

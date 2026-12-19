@@ -42,6 +42,7 @@ import {
   signOutUser,
 } from './firebase';
 import { seedSampleErpData } from './sampleData';
+import { useToast } from './Toast';
 import {
   Branch,
   CommercialDocument,
@@ -75,6 +76,7 @@ const INITIAL_TAB: WorkspaceTab = {
 };
 
 export const App: React.FC = () => {
+  const { notify } = useToast();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('few1n-erp-theme');
@@ -316,6 +318,7 @@ export const App: React.FC = () => {
     setSeeding(true);
     try {
       await seedSampleErpData(u.uid);
+      notify('Örnek veriler çalışma alanınıza yüklendi.');
     } finally {
       setSeeding(false);
     }
@@ -428,7 +431,7 @@ export const App: React.FC = () => {
               ref={cmdInputRef}
               id="input-screen-launcher"
               className="erp-command-input"
-              placeholder="Modül veya ekran kodu aç (SCF100, STK100, FAT201, POS100)..."
+              placeholder="Ekran ara... (ör. Fatura, Cari, Stok, POS, KDV)"
               value={cmdQuery}
               onFocus={() => setCmdOpen(true)}
               onBlur={() =>
